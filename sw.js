@@ -1,7 +1,7 @@
 // Keeps the app on the phone so it opens at once and works with no internet.
 // Pages are shown from the phone first and refreshed in the background, so an update
 // you upload to GitHub shows the next time the app is opened. Change VERSION to force it.
-const VERSION = 'sr-v1';
+const VERSION = 'sr-v2';
 const SHELL = ['./', 'index.html', 'tap.html', 'api.js', 'config.js', 'manifest.webmanifest',
   'logo.png', 'banner.webp', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
