@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A6CB0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Stock Room</title>
+<style>
+:root{--bg:#EEF4F9;--card:#fff;--ink:#0F2A44;--ink2:#51607A;--line:#D5E3EE;--acc:#0A6CB0;--accInk:#fff;--ok:#2F8F46;--okSoft:#E3F4E6;--bad:#C0352B;--badSoft:#FBE4E1;--warn:#B45309;--warnSoft:#FDF0DC;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0B141C;--card:#111F2A;--ink:#E4EEF0;--ink2:#9DB0B5;--line:#223747;--acc:#4DB6EE;--accInk:#04203A;--ok:#57C26F;--okSoft:#163220;--bad:#F07468;--badSoft:#3D1C19;--warn:#F0A24A;--warnSoft:#3A2A12;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;padding:20px 16px 32px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--ink2);font-size:.85rem}
+.lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;text-align:center}
+.item{font-size:1.35rem;font-weight:700;line-height:1.3;margin:0}
+.spec{color:var(--ink2);margin:2px 0 0}
+.badge{width:76px;height:76px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;font-size:2.4rem;font-weight:700}
+.ok .badge{background:var(--okSoft);color:var(--ok)}
+.bad .badge{background:var(--badSoft);color:var(--bad)}
+.warn .badge{background:var(--warnSoft);color:var(--warn)}
+.wait .badge{background:var(--line)}
+.wait .badge::after{content:"";width:34px;height:34px;border-radius:50%;border:4px solid var(--acc);border-top-color:transparent;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wait .badge::after{animation-duration:3s}}
+.msg{font-size:1.15rem;font-weight:700;margin:14px 0 2px}
+.sub{color:var(--ink2);margin:0}
+.sync{color:var(--ink2);font-size:.82rem;margin:8px 0 0}
+.btns{display:grid;gap:10px}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:center;text-decoration:none;padding:13px;cursor:pointer}
+.btn.main{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.btn:disabled{opacity:.55;cursor:default}
+form{display:grid;gap:8px}
+label{font-weight:600;font-size:.9rem}
+input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:12px 14px}
+.err{color:var(--bad);margin:0;min-height:1.3em;font-size:.9rem}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span id="dept"></span><button class="lang" id="lang" type="button"></button></div>
+  <div class="card" id="card" aria-live="polite">
+    <div class="badge" id="badge" aria-hidden="true"></div>
+    <p class="item" id="name" dir="auto"></p>
+    <p class="spec" id="spec" dir="auto"></p>
+    <p class="msg" id="msg"></p>
+    <p class="sub" id="sub"></p>
+    <p class="sync" id="sync"></p>
+  </div>
+  <form id="login" hidden>
+    <label for="lu" id="luL"></label>
+    <input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr">
+    <label for="lp" id="lpL"></label>
+    <input id="lp" type="password" autocomplete="current-password" dir="ltr">
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+  <div class="btns" id="btns"></div>
+</main>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+const TX = {
+  en: {
+    dept: 'Stock Room', done: '1 unit dispensed', left: n => n + ' left in stock', by: n => 'By ' + n,
+    sending: 'Saving…', sent: 'Saved', offline: 'No internet: saved on this phone, sent when it is back.',
+    undo: 'Undo', undoing: 'Undoing…', undone: 'Returned to stock', again: 'Dispense another', open: 'Open the app',
+    already: 'Already counted a moment ago', alreadySub: 'Tap "Dispense another" if you need more.',
+    empty: 'Out of stock', emptySub: 'The balance shows 0. Tell the person in charge.',
+    unknown: 'Unknown box', unknownSub: 'This tag is not linked to an item. Open the app to find it.',
+    cart: 'Added 1 to the cart', cartSub: n => n + ' units in the cart. Tap the next box, or open the cart to dispense all.', openCart: 'Open the cart',
+    toCart: 'Put it in the cart instead', moving: 'Moving to the cart…', loading: 'Opening…',
+    login: 'Sign in once on this phone', user: 'Username', pass: 'Password', signIn: 'Sign in and dispense', signingIn: 'Signing in…',
+    badLogin: 'Wrong username or password.', locked: 'Too many wrong tries. Wait 15 minutes.', off: 'This account is stopped. Ask your manager.',
+    fill: 'Enter your username and password.', signedOut: 'You were signed out. Sign in again.',
+    short: n => 'Not enough stock. Balance: ' + n, busy: 'Someone else is saving. Try again.', err: 'Could not save. Try again.', retry: 'Try again',
+    noNet: 'No internet. Connect and try again.', noApi: 'The app is not connected to the server yet (config.js).',
+  },
+  ar: {
+    dept: 'غرفة المخزون', done: 'انصرفت حبة', left: n => 'الباقي ' + n, by: n => 'باسم ' + n,
+    sending: 'جاري الحفظ…', sent: 'انحفظ', offline: 'ما فيه نت: انحفظ في الجوال، وبينرسل أول ما يرجع.',
+    undo: 'تراجع', undoing: 'جاري التراجع…', undone: 'رجعت الحبة للمخزون', again: 'صرف حبة ثانية', open: 'افتح التطبيق',
+    already: 'انحسبت قبل شوي', alreadySub: 'اضغط "صرف حبة ثانية" إذا تبي زيادة.',
+    empty: 'خلص من المخزون', emptySub: 'الرصيد صفر. بلّغ المسؤول.',
+    unknown: 'بوكس غير معروف', unknownSub: 'هذا الملصق مو مربوط بصنف. افتح التطبيق ودوّره.',
+    cart: 'انضافت حبة للسلة', cartSub: n => 'في السلة ' + n + ' حبة. المس البوكس اللي بعده، أو افتح السلة واصرف الكل.', openCart: 'افتح السلة',
+    toCart: 'حطها في السلة بدل الصرف', moving: 'جاري النقل للسلة…', loading: 'جاري الفتح…',
+    login: 'سجّل دخول مرة وحدة في هذا الجوال', user: 'اسم المستخدم', pass: 'كلمة السر', signIn: 'دخول وصرف', signingIn: 'جاري الدخول…',
+    badLogin: 'اسم المستخدم أو كلمة السر غلط.', locked: 'محاولات غلط كثيرة. انتظر 15 دقيقة.', off: 'هذا الحساب موقوف. كلّم المسؤول.',
+    fill: 'اكتب اسم المستخدم وكلمة السر.', signedOut: 'انتهى دخولك. سجّل دخول مرة ثانية.',
+    short: n => 'الكمية ما تكفي. الرصيد: ' + n, busy: 'فيه أحد يحفظ الحين. جرّب مرة ثانية.', err: 'ما انحفظ. جرّب مرة ثانية.', retry: 'جرّب مرة ثانية',
+    noNet: 'ما فيه نت. اتصل وجرّب مرة ثانية.', noApi: 'التطبيق مو مربوط بالسيرفر للحين (config.js).',
+  },
+};
+const LS = SR.LS;
+let lang = LS.get('sr-lang') === 'ar' ? 'ar' : 'en';
+const T = k => TX[lang][k];
+const $ = id => document.getElementById(id);
+const id = (new URLSearchParams(location.search).get('box') || '').trim();
+const appUrl = SR.siteUrl() + '?box=' + encodeURIComponent(id);
+let it = null, state = null, busy = false, job = null, sync = '';
+
+function setLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lang').textContent = lang === 'ar' ? 'EN' : 'ع';
+  $('lang').setAttribute('aria-label', lang === 'ar' ? 'English' : 'العربية');
+  $('dept').textContent = T('dept');
+  $('luL').textContent = T('user'); $('lpL').textContent = T('pass');
+}
+$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; LS.set('sr-lang', lang); setLang(); if (state) show(state); };
+
+/** onclick: a function for a button, a URL string for a link, or nothing to open this item in the app. */
+function btn(label, onclick, main) {
+  const isFn = typeof onclick === 'function';
+  const b = document.createElement(isFn ? 'button' : 'a');
+  b.className = 'btn' + (main ? ' main' : ''); b.textContent = label;
+  if (isFn) { b.type = 'button'; b.onclick = onclick; b.disabled = busy; } else b.href = onclick || appUrl;
+  return b;
+}
+/** s = {kind: ok|bad|warn|wait, msg, sub, login, buttons: [[label, fn|url|null, main]]} */
+function show(s) {
+  state = s;
+  const f = v => typeof v === 'function' ? v() : (v || '');
+  $('card').className = 'card ' + s.kind;
+  $('badge').textContent = s.kind === 'ok' ? '✓' : s.kind === 'bad' ? '!' : s.kind === 'warn' ? 'i' : '';
+  $('name').textContent = it ? it.name : '';
+  $('spec').textContent = it ? [it.spec, it.no ? '#' + it.no : ''].filter(Boolean).join(' · ') : '';
+  $('msg').textContent = f(s.msg);
+  $('sub').textContent = f(s.sub);
+  $('sync').textContent = s.kind === 'ok' && job ? f(sync) : '';
+  $('login').hidden = !s.login;
+  const bs = $('btns'); bs.textContent = '';
+  (s.buttons || []).forEach(b => bs.append(btn(f(b[0]), b[1], b[2])));
+}
+const meName = () => (SR.me() || {}).name || '';
+
+function errMsg(e) {
+  const m = String((e && e.message) || e || '');
+  const short = m.match(/SHORT:(\d+)/);
+  if (short) { if (it) it.qty = Number(short[1]); return T('short')(short[1]); }
+  if (m.includes('NOT_FOUND')) return T('unknownSub');
+  if (m.includes('BUSY')) return T('busy');
+  if (m.includes('NO_API')) return T('noApi');
+  if (m === 'NET') return T('noNet');
+  return T('err');
+}
+
+function saveLocalQty() {
+  const list = SR.cachedItems();
+  const x = list.find(i => i.id === id);
+  if (x && it) { x.qty = it.qty; SR.cacheItems(list); }
+}
+
+// ---------- dispense: shows "done" at once; the outbox sends it ----------
+const doneScreen = () => show({ kind: 'ok', msg: () => T('done'), sub: () => T('left')(it.qty) + ' · ' + T('by')(meName()),
+  buttons: [[() => T('undo'), undo], [() => T('again'), dispense, true], [() => T('toCart'), toCart], [() => T('open')]] });
+function dispense() {
+  if (!it) return;
+  if (it.qty <= 0) return show({ kind: 'bad', msg: () => T('empty'), sub: () => T('emptySub'), buttons: [[() => T('open')]] });
+  LS.set('sr-lasttap', JSON.stringify({ id, ts: Date.now() }));
+  it.qty -= 1; saveLocalQty();
+  sync = navigator.onLine ? () => T('sending') : () => T('offline');
+  job = SR.queue('dispense', [id, 1, meName()]);
+  doneScreen();
+}
+window.addEventListener('sr-sent', e => {
+  const d = e.detail;
+  if (!job || d.job.rid !== job) return;
+  if (d.result && typeof d.result.qty === 'number' && it) { it.qty = Math.max(0, d.result.qty - SR.outbox().filter(j => j.fn === 'dispense' && j.args[0] === id).length); saveLocalQty(); }
+  sync = () => T('sent');
+  if (state && state.kind === 'ok') show(state);
+});
+window.addEventListener('sr-failed', e => {
+  const d = e.detail;
+  if (!job || d.job.rid !== job) return;
+  job = null;
+  if (it && d.job.fn === 'dispense') { it.qty += 1; saveLocalQty(); }
+  LS.set('sr-lasttap', '');
+  const m = errMsg(d.error);
+  show({ kind: 'bad', msg: () => m, buttons: it && it.qty > 0 ? [[() => T('retry'), dispense, true], [() => T('open')]] : [[() => T('open')]] });
+});
+
+/** Put the unit back: remove it from the outbox if it was not sent yet, otherwise send an undo. */
+function putBack() {
+  if (job && SR.unqueue(job)) { job = null; it.qty += 1; saveLocalQty(); return; }
+  SR.queue('undoDispense', [id, 1, meName()]);
+  job = null; it.qty += 1; saveLocalQty();
+}
+function undo() {
+  putBack();
+  LS.set('sr-lasttap', '');
+  show({ kind: 'warn', msg: () => T('undone'), sub: () => T('left')(it.qty), buttons: [[() => T('again'), dispense, true], [() => T('open')]] });
+}
+
+// ---------- cart (same cart as the app on this phone) ----------
+function readCart() {
+  const c = LS.json('sr-cart', null);
+  return c && Date.now() - c.ts < 2 * 3600e3 && Array.isArray(c.lines) && c.lines.length ? c.lines : null;
+}
+function addToCart(lines) {
+  lines = lines || [];
+  const l = lines.find(x => x.id === id);
+  if (l) l.n = Math.min(it.qty, l.n + 1); else lines.push({ id, n: 1 });
+  LS.set('sr-cart', JSON.stringify({ ts: Date.now(), lines }));
+  LS.set('sr-lasttap', JSON.stringify({ id, ts: Date.now() }));
+  const total = lines.reduce((a, x) => a + x.n, 0);
+  show({ kind: 'ok', msg: () => T('cart'), sub: () => T('cartSub')(total), buttons: [[() => T('openCart'), SR.siteUrl(), true]] });
+}
+function toCart() { putBack(); addToCart(readCart()); }
+
+// ---------- sign-in (once per phone/browser) ----------
+function askLogin(msg) {
+  show({ kind: 'warn', login: true, msg: () => T('login'), buttons: [[() => T('signIn'), doLogin, true]] });
+  $('lerr').textContent = msg || (SR.configured() ? '' : T('noApi'));
+  setTimeout(() => $('lu').focus(), 50);
+}
+async function doLogin() {
+  const u = $('lu').value.trim(), p = $('lp').value;
+  if (!u || !p) { $('lerr').textContent = T('fill'); return; }
+  busy = true; show(state); $('lerr').textContent = T('signingIn');
+  try {
+    await SR.login(u, p);
+    $('lp').value = ''; busy = false;
+    start();
+  } catch (e) {
+    busy = false; show(state);
+    const m = String(e.message || '');
+    $('lerr').textContent = m.includes('BAD_LOGIN') ? T('badLogin') : m.includes('LOGIN_LOCKED') ? T('locked') : m.includes('ACCOUNT_OFF') ? T('off') : errMsg(e);
+  }
+}
+$('login').onsubmit = e => { e.preventDefault(); doLogin(); };
+$('lp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doLogin(); } });
+window.addEventListener('sr-auth', () => { job = null; askLogin(T('signedOut')); });
+
+// ---------- start ----------
+async function findItem() {
+  it = SR.cachedItems().find(i => i.id === id) || null;
+  if (it) { it = Object.assign({}, it); return; }
+  // First tap on this phone: get the item list once (small), then it is kept on the phone.
+  show({ kind: 'wait', msg: () => T('loading') });
+  try {
+    const list = await SR.call('itemsLite');
+    const have = SR.cachedItems();
+    if (!have.length) SR.cacheItems(list);
+    const x = list.find(i => i.id === id);
+    it = x ? Object.assign({}, x) : null;
+  } catch (e) {
+    if (e.message !== 'AUTH') show({ kind: 'bad', msg: () => errMsg(e), buttons: [[() => T('retry'), start, true], [() => T('open')]] });
+    throw e;
+  }
+}
+async function start() {
+  setLang();
+  if (!SR.signedIn()) return askLogin();
+  if (!id) { it = null; return show({ kind: 'bad', msg: () => T('unknown'), sub: () => T('unknownSub'), buttons: [[() => T('open'), SR.siteUrl()]] }); }
+  try { await findItem(); } catch (e) { return; }
+  if (!it) return show({ kind: 'bad', msg: () => T('unknown'), sub: () => T('unknownSub'), buttons: [[() => T('open'), SR.siteUrl()]] });
+  // The copy on the phone says 0: check the live balance before saying it ran out (it may have been restocked).
+  if (it.qty <= 0 && navigator.onLine) {
+    try { const x = (await SR.call('itemsLite')).find(i => i.id === id); if (x) { it.qty = x.qty; saveLocalQty(); } } catch (e) {}
+  }
+  const last = LS.json('sr-lasttap', null);
+  if (last && last.id === id && Date.now() - last.ts < 8000)
+    return show({ kind: 'warn', msg: () => T('already'), sub: () => T('alreadySub'), buttons: [[() => T('again'), dispense, true], [() => T('open')]] });
+  const cart = readCart();
+  if (cart && it.qty > 0) return addToCart(cart);
+  dispense();
+}
+start();
+</script>
+</body>
+</html>

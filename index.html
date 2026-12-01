@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A6CB0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stock Room">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>In Patient Stock Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF4F9; --surface:#FFFFFF; --surface-2:#F3F8FC; --line:#D5E3EE;
+  --ink:#0F2A44; --ink-2:#51607A; --accent:#0A6CB0; --accent-ink:#FFFFFF; --accent-soft:#E3F1FB; --sky:#29A9E1;
+  --ok:#2F8F46; --ok-soft:#E3F4E6; --warn:#B45309; --warn-soft:#FDF0DC; --bad:#C0352B; --bad-soft:#FBE4E1;
+  --shadow:0 1px 2px rgba(20,33,61,.06),0 8px 24px rgba(20,33,61,.06);
+  --f-display:"Space Grotesk","IBM Plex Sans Arabic","Inter",system-ui,"Segoe UI",sans-serif;
+  --f-body:"Inter","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0B141C; --surface:#111F2A; --surface-2:#172836; --line:#223747;
+  --ink:#E4EEF0; --ink-2:#9DB0B5; --accent:#4DB6EE; --accent-ink:#04203A; --accent-soft:#12324A; --sky:#4DB6EE;
+  --ok:#57C26F; --ok-soft:#163220; --warn:#F0A24A; --warn-soft:#3A2A12; --bad:#F07468; --bad-soft:#3D1C19;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:14px 0;display:grid;gap:12px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.id{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:48px;height:auto;flex:none}
+.id small{display:block;color:var(--accent);font-weight:600;font-size:.78rem;letter-spacing:.02em;line-height:1.2}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-height:1.2;margin:2px 0 0;letter-spacing:-.01em}
+.brand h1::after{content:"";display:block;width:48px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--sky));margin-top:5px}
+.me{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 12px;font-size:.8rem;color:var(--ink-2);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me b{color:var(--ink)}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;border:0;background:none;padding:10px 6px 12px;font-family:var(--f-display);font-weight:600;font-size:.98rem;color:var(--ink-2);border-bottom:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+main .wrap{padding-block:16px 48px;display:grid;gap:16px}
+
+.scan{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);cursor:pointer;position:relative}
+.scan:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.scan input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.scan .qr{width:58px;height:58px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.scan .qr svg{width:34px;height:34px}
+.scan b{display:block;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-height:1.25}
+.scan span{font-size:.85rem;opacity:.9}
+.hint{font-size:.85rem;color:var(--ink-2);margin:-6px 0 0}
+.hint b{color:var(--ink)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0;text-align:start}
+.stat dt{font-size:.78rem;color:var(--ink-2)}
+.stat dd{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.35rem}
+.stat.alert dd{color:var(--bad)}
+button.stat[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-soft)}
+
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.search svg{width:18px;height:18px;color:var(--ink-2);flex:none}
+.search input{flex:1;min-width:0;border:0;background:none;padding:12px 0;outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+.group h2{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin:4px 2px 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.group h2 span{font-family:var(--f-body);font-weight:500;font-size:.75rem;color:var(--ink-2)}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:start;padding:10px 12px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.ico{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.ico svg{width:24px;height:24px}
+.meta{min-width:0}
+.meta b{display:block;font-weight:600;overflow-wrap:anywhere}
+.meta small{color:var(--ink-2);font-size:.8rem;display:block}
+.pill{font-family:var(--f-display);font-weight:700;font-size:1rem;min-width:58px;text-align:center;border-radius:10px;padding:4px 10px;background:var(--surface-2)}
+.pill.low{background:var(--warn-soft);color:var(--warn)}
+.pill.out{background:var(--bad-soft);color:var(--bad)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;color:var(--ink-2)}
+.empty b{display:block;color:var(--ink);font-family:var(--f-display);font-size:1.1rem;margin-bottom:4px}
+
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(10,20,25,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.overlay{align-items:center}.sheet{border-radius:22px}}
+.sheet .bar{display:flex;justify-content:space-between;align-items:center}
+.sheet .bar span{font-size:.8rem;color:var(--ink-2)}
+.x{border:0;background:var(--surface-2);width:36px;height:36px;border-radius:50%;font-size:1.2rem;line-height:1}
+.hero{background:var(--surface-2);border-radius:16px;display:grid;place-items:center;padding:18px;color:var(--accent)}
+.hero svg{width:72px;height:72px}
+.sheet h3{margin:0;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.4rem;overflow-wrap:anywhere}
+.sheet .spec{text-align:center;color:var(--ink-2);margin-top:-8px}
+.balance{background:var(--surface-2);border-radius:14px;padding:12px;text-align:center;font-family:var(--f-display);font-weight:600;font-size:1.2rem}
+.balance b{font-weight:700;font-size:1.5rem}
+.balance.low{background:var(--warn-soft);color:var(--warn)}
+.balance.out{background:var(--bad-soft);color:var(--bad)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:16px}
+.stepper button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:1.5rem;font-weight:700}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper output{font-family:var(--f-display);font-weight:700;font-size:1.6rem;min-width:56px;text-align:center}
+.who{display:grid;gap:6px}
+.who label{font-size:.85rem;color:var(--ink-2)}
+.who input{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:11px 12px;width:100%}
+.cta{border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:700;font-size:1.4rem;padding:16px;width:100%;box-shadow:0 6px 16px rgba(10,108,176,.28)}
+.cta:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.done{background:var(--ok-soft);color:var(--ok);border-radius:16px;padding:18px;text-align:center;display:grid;gap:6px;justify-items:center;font-family:var(--f-display);font-weight:700;font-size:1.4rem}
+.done .tick{width:52px;height:52px;border-radius:50%;background:var(--ok);color:var(--surface);display:grid;place-items:center}
+.done .tick svg{width:30px;height:30px}
+.left{background:var(--surface-2);border-radius:14px;padding:12px;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.3rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;font-weight:600}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:.85rem;color:var(--ink-2);text-align:center;margin:0}
+
+.log{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.entry{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.tag{font-size:.75rem;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.tag.undo{background:var(--warn-soft);color:var(--warn)}
+.tag.in{background:var(--ok-soft);color:var(--ok)}
+.tag.edit{background:var(--surface-2);color:var(--ink-2)}
+.tag.del{background:var(--bad-soft);color:var(--bad)}
+.admin{border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:12px}
+.admin h4{margin:0;font-family:var(--f-display);font-size:1rem;display:flex;align-items:center;gap:8px}
+.admin h4 span{font-family:var(--f-body);font-size:.72rem;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 6px}
+.field{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.field label,.form label{display:block;font-size:.8rem;color:var(--ink-2);margin-bottom:4px}
+.field input,.form input,.form select,.pin input{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:11px 12px;min-width:0}
+.form{display:grid;gap:10px}
+.form .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.armed{background:var(--bad);color:#fff}
+.btn.ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pin{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;max-width:420px;margin:0 auto;width:100%}
+.pin b{font-family:var(--f-display);font-size:1.15rem}
+.pin input{font-size:1.3rem;letter-spacing:.3em;text-align:center}
+.newlabel{display:grid;justify-items:center;gap:6px;background:#fff;color:#0F2A44;border:1.5px dashed #9DB7CC;border-radius:12px;padding:12px}
+.newlabel svg{width:150px;height:150px}
+.entry time{font-size:.78rem;color:var(--ink-2);text-align:end;white-space:nowrap}
+
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.label{background:#fff;color:#0F2A44;border:1.5px dashed #9DB7CC;border-radius:10px;padding:8px;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;break-inside:avoid}
+.label .q svg{width:96px;height:96px;display:block}
+.label .t{display:grid;gap:2px;font-size:.8rem;line-height:1.25;min-width:0}
+.label .t b{font-size:.88rem;overflow-wrap:anywhere}
+.label .t em{font-style:normal;color:#51607A;font-size:.72rem}
+.label .t small{color:#0A6CB0;font-weight:700;font-size:.72rem}
+.label .t em.org{font-size:.62rem;color:#6B7F95}
+.label .n{justify-self:start;background:#0A6CB0;color:#fff;border-radius:5px;padding:0 6px;font-weight:700;font-size:.75rem}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.toolbar .btn{flex:1 1 180px}
+@media print{
+  @page{size:A4;margin:8mm}
+  html,body{background:#fff}
+  header,.noprint{display:none!important}
+  main .wrap{padding:0;max-width:none}
+  .labels{grid-template-columns:repeat(3,1fr);gap:3mm}
+  .label{height:34mm;grid-template-columns:28mm 1fr}
+  .label .q svg{width:28mm;height:28mm}
+}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;max-width:calc(100% - 32px);box-shadow:var(--shadow);font-weight:500}
+.footer-pill{justify-self:center;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:700;border-radius:999px;padding:8px 22px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.stats{gap:8px}.stat{padding:8px 10px}.stat dd{font-size:1.15rem}.brand h1{font-size:1rem}.id small{font-size:.7rem}.logo{width:38px}.me{max-width:34%;padding:5px 10px}}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
+
+/* --- v3: language, cart, days left, expiry --- */
+[dir="rtl"] .brand small, [dir="rtl"] .id small{letter-spacing:0}
+.hdr-actions{display:flex;gap:6px;align-items:center;flex:none}
+.lang{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;min-width:38px;height:34px;padding:0 10px;font-weight:700;color:var(--accent)}
+.facts{display:grid;gap:6px;font-size:.85rem}
+.fact{display:flex;gap:8px;align-items:center;background:var(--surface-2);border-radius:10px;padding:8px 10px;color:var(--ink-2)}
+.fact b{color:var(--ink)}
+.fact.warn{background:var(--warn-soft);color:var(--warn)} .fact.warn b{color:var(--warn)}
+.fact.bad{background:var(--bad-soft);color:var(--bad)} .fact.bad b{color:var(--bad)}
+.fact svg{width:16px;height:16px;flex:none}
+.cartbar{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:0 auto;background:var(--ink);color:var(--surface);border:0;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;text-align:start}
+.cartbar b{font-family:var(--f-display)}
+.cartbar span.go{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:6px 12px;white-space:nowrap}
+body.has-cart main .wrap{padding-bottom:96px}
+.lines{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.line .meta small{direction:ltr}
+.line .mini{display:flex;align-items:center;gap:6px}
+.line .mini button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.line .mini output{min-width:28px;text-align:center;font-weight:700;font-family:var(--f-display)}
+.line .rm{border:0;background:none;color:var(--bad);font-size:1.2rem;width:30px;height:30px}
+.line.ok{grid-template-columns:auto 1fr auto}
+.line.ok .tick{width:26px;height:26px;border-radius:50%;background:var(--ok);color:var(--surface);display:grid;place-items:center}
+.line.ok .tick svg{width:16px;height:16px}
+label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+label.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sect{display:grid;gap:8px}
+.sect h3{margin:6px 2px 0;font-family:var(--f-display);font-size:1.02rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sect h3 span{font-family:var(--f-body);font-size:.75rem;color:var(--ink-2);font-weight:500}
+.chipx{font-size:.75rem;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2)}
+.chipx.warn{background:var(--warn-soft);color:var(--warn)}
+.chipx.bad{background:var(--bad-soft);color:var(--bad)}
+.batches{display:grid;gap:6px}
+.batch{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.batch .btn{padding:6px 10px;font-size:.8rem}
+.field.three{grid-template-columns:1fr 1fr auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.card p{margin:0;color:var(--ink-2);font-size:.88rem}
+.meta small .exp{color:var(--warn);font-weight:600}
+.meta small .exp.bad{color:var(--bad)}
+[dir="rtl"] .meta small{direction:rtl;text-align:right}
+[dir="rtl"] .meta small bdi{direction:ltr;unicode-bidi:isolate}
+/* --- v4: stock-room banner, target alert --- */
+#bgphoto{position:fixed;inset:0;z-index:-1;background-color:#0B1B33;background-size:cover;background-position:68% center;background-repeat:no-repeat}
+@media print{#bgphoto{display:none}}
+.hero-banner{position:relative;display:flex;align-items:flex-end;padding-top:18px}
+
+.hero-in{position:relative;display:grid;gap:14px;width:100%}
+.hero-txt b{display:block;color:#fff;font-family:var(--f-display);font-weight:700;font-size:1.5rem;line-height:1.2;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.hero-txt span{display:block;color:rgba(255,255,255,.9);font-size:.88rem;margin-top:2px}
+.hero-banner .scan{background:rgba(10,108,176,.86);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero-banner .scan .qr{background:rgba(255,255,255,.18)}
+.stats{grid-template-columns:repeat(3,1fr)}
+@media (max-width:520px){.stats{grid-template-columns:repeat(3,1fr)}.stat dt{font-size:.72rem}}
+.stat.below dd{color:var(--bad)}
+.stat.lowc dd{color:var(--warn)}
+button.stat.lowc[aria-pressed="true"]{border-color:var(--warn);background:var(--warn-soft)}
+@media (min-width:700px){.hero-banner{padding-top:48px}}
+/* text that sits straight on the photo */
+body.photo-bg{background:transparent}
+html{background:#0B1B33}
+body.photo-bg main .hint,body.photo-bg .group h2,body.photo-bg .sect h3,body.photo-bg .group h2 span,body.photo-bg .sect h3 span{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+body.photo-bg .group h2 span,body.photo-bg .sect h3 span{color:rgba(255,255,255,.78)}
+body.photo-bg main .hint b{color:#fff}
+body.photo-bg .chips .chip:not([aria-pressed="true"]){background:rgba(255,255,255,.92);color:#0F2A44;border-color:transparent}
+body.photo-bg .footer-pill{box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.photo-bg header{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media print{html,body.photo-bg{background:#fff}}
+
+/* --- GitHub version: sign-in, live scanner, staff accounts, outbox, NFC --- */
+body.locked{overflow:hidden}
+.login{position:fixed;inset:0;z-index:35;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.login-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 20px;display:grid;gap:10px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.login-card .logo{width:64px;margin:0 auto}
+.login-card h2{margin:0;text-align:center;font-family:var(--f-display);font-size:1.35rem}
+.login-card p{margin:0;text-align:center;color:var(--ink-2);font-size:.9rem}
+.login-card label{font-size:.85rem;color:var(--ink-2);margin-top:4px}
+.login-card input,.field-in{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px;width:100%;font-size:1rem}
+.login-card .err{color:var(--bad);min-height:1.2em;font-size:.88rem}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:600;padding:8px;text-decoration:underline}
+.scanner{position:fixed;inset:0;z-index:45;background:#000;display:flex;flex-direction:column;gap:12px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.scanner .cam{position:relative;flex:1;border-radius:18px;overflow:hidden;background:#111}
+.scanner video{width:100%;height:100%;object-fit:cover}
+.scanner .frame{position:absolute;inset:50% auto auto 50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.scanner p{color:#fff;text-align:center;margin:0;font-weight:600}
+.scanner .btn{background:#fff;color:#0F2A44;border-color:#fff;text-align:center;position:relative;overflow:hidden}
+.scanner .btn input{position:absolute;inset:0;opacity:0}
+.pending{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);border-radius:12px;padding:10px 12px;font-weight:600;text-align:center;width:100%}
+.nfcbtn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:11px 14px;font-weight:600;width:100%}
+.nfcbtn.on{background:var(--ok);border-color:var(--ok)}
+.users{display:grid;gap:8px}
+.user{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.user .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.user small{color:var(--ink-2)}
+.user .off{color:var(--bad);font-weight:600}
+.user .acts{display:flex;flex-wrap:wrap;gap:6px}
+.user .acts .btn{padding:7px 10px;font-size:.82rem}
+.form{display:grid;gap:8px}
+.form label{font-size:.85rem;color:var(--ink-2)}
+
+</style>
+</head>
+<body>
+  <div class="login" id="login" hidden>
+    <div class="login-card">
+      <img class="logo" src="logo.png" alt="">
+      <h2 data-t="loginTitle">Sign in</h2>
+      <p data-t="loginSub">Once only on this phone</p>
+      <label for="lu" data-t="username">Username</label>
+      <input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr">
+      <label for="lp" data-t="password">Password</label>
+      <input id="lp" type="password" autocomplete="current-password" dir="ltr">
+      <p class="err" id="lerr" role="alert"></p>
+      <button class="cta" id="lgo" type="button" data-t="signIn">Sign in</button>
+      <button class="linkbtn" id="lmgr" type="button" data-t="mgrAccounts">Manager: staff accounts</button>
+      <button class="lang" id="llang" type="button">ع</button>
+    </div>
+  </div>
+  <div id="bgphoto" aria-hidden="true"></div>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="id">
+          <img class="logo" alt="Tumair General Hospital" src="logo.png">
+          <div><small data-t="hospital">Tumair General Hospital</small><h1 data-t="title">In Patient Stock Room</h1></div>
+        </div>
+        <div class="hdr-actions">
+          <button class="lang" id="installBtn" type="button" hidden data-t="install">Install</button>
+          <button class="lang" id="langBtn" type="button" aria-label="Language">ع</button>
+          <button class="me" id="meBtn" type="button">Set your name</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="stock" data-t="tabStock">Stock</button>
+        <button role="tab" aria-selected="false" data-tab="log" data-t="tabLog">Activity</button>
+        <button role="tab" aria-selected="false" data-tab="labels" id="tab-labels" data-t="tabLabels" hidden>QR labels</button>
+        <button role="tab" aria-selected="false" data-tab="admin" id="tab-admin" data-t="tabAdmin">Manager</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap" id="view-stock">
+      <section class="hero-banner" id="hero">
+        <div class="hero-in">
+          <div class="hero-txt"><b data-t="heroTitle">In Patient Stock Room</b><span id="heroSub"></span></div>
+      <label class="scan">
+        <input type="file" id="scanInput" accept="image/*" capture="environment" aria-label="Scan">
+        <div class="qr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/></svg></div>
+        <div><b data-t="scanTitle">Scan box code</b><span data-t="scanSub">Take a photo of the QR label on the box</span></div>
+      </label>
+        <button class="nfcbtn" id="nfcBtn" type="button" hidden data-t="nfcStart">Tap boxes with NFC</button>
+        </div>
+      </section>
+      <button class="pending" id="pending" type="button" hidden></button>
+      <p class="hint" data-t="hint">Fastest: point your phone camera at the label and open the link. The item opens ready to dispense.</p>
+
+      <dl class="stats">
+        <button class="stat alert below" id="st-belowbtn" type="button" aria-pressed="false"><dt data-t="stBelow">Below target</dt><dd class="num" id="st-below">—</dd></button>
+        <button class="stat alert lowc" id="st-lowbtn" type="button" aria-pressed="false"><dt data-t="stLow">Low stock</dt><dd class="num" id="st-low">—</dd></button>
+        <button class="stat alert lowc" id="st-expbtn" type="button" aria-pressed="false"><dt data-t="stExp">Expiring</dt><dd class="num" id="st-exp">—</dd></button>
+      </dl>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" data-tp="searchPh" placeholder="Search by item, size or number" autocomplete="off">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="list"></div>
+      <div class="footer-pill" data-t="fixedCode">Every box has its own fixed code</div>
+    </div>
+
+    <div class="wrap" id="view-admin" hidden></div>
+
+    <div class="wrap" id="view-log" hidden>
+      <div id="logList"></div>
+    </div>
+
+    <div class="wrap" id="view-labels" hidden>
+      <div class="empty noprint" style="text-align:start"><b data-t="labelsTitle">Box labels</b><span data-t="labelsIntro">Print this page on A4 (Ctrl+P, or Share → Print on a phone), cut out the labels and stick each one on its box. Each code is fixed to one item and opens it straight from the phone camera.</span></div>
+      <div class="search noprint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="lq" type="search" data-tp="labelsPh" placeholder="Show only some labels (item, size or number)" autocomplete="off">
+      </div>
+      <div class="toolbar noprint"><button class="btn primary" id="printBtn" type="button" data-t="printLabels">Print labels</button></div>
+      <div class="labels" id="labelGrid"></div>
+    </div>
+  </main>
+
+  <button class="cartbar" id="cartbar" type="button" hidden></button>
+  <div class="overlay" id="overlay" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(() => {
+const QS = new URLSearchParams(location.search);
+const BOOT = { box: QS.get('box') || '', page: QS.get('page') || '', tap: QS.get('tap') || '', url: SR.siteUrl(), items: SR.cachedItems(), settings: SR.cachedSettings() };
+const SET = Object.assign({ expWarnDays: 60, coverDays: 14, usageDays: 30 }, BOOT.settings || {});
+
+// ---------- language ----------
+const STR = {
+  en: {
+    hospital: 'Tumair General Hospital', title: 'In Patient Stock Room',
+    tabStock: 'Stock', tabLog: 'Activity', tabLabels: 'QR labels', tabAdmin: 'Manager',
+    scanTitle: 'Scan box code', scanSub: 'Point the camera at the QR label',
+    hint: 'Tap Scan and point the camera at the label. The item opens ready to dispense.',
+    stItems: 'Items', stUnits: 'Total units', stLow: 'Low stock', stExp: 'Expiring', stBelow: 'Below target',
+    heroTitle: 'In Patient Stock Room', heroSub: (i, u) => i + ' items · ' + u + ' units in stock',
+    belowStock: 'Below target', belowTag: ' · below target',
+    targetFact: (t, a) => 'Target <b>' + t + '</b> · red alert below ' + a,
+    targetL: p => 'Target level (red alert at ' + p + '% below)', targetPh: 'No target',
+    searchPh: 'Search by item, size or number', fixedCode: 'Every box has its own fixed code', all: 'All',
+    item1: 'item', itemN: 'items', noItems: 'No items yet', noItemsSub: 'Run setup() in the Apps Script editor to load the stock list.',
+    noMatch: 'No matches', noMatchSub: 'Try another search or pick "All".',
+    inStock: 'In stock', lowStock: 'Low stock', outStock: 'Out of stock',
+    setName: 'Set your name', dispAs: 'Dispensing as ', whoTitle: 'Who is dispensing?', save: 'Save', close: 'Close',
+    yourName: 'Your name (saved on this phone)', namePh: 'e.g. Nurse Sara', enterName: 'Enter your name first',
+    no: 'No.', balance: 'Balance: ', outTag: ' · out of stock', lowTag: ' · low', dec: 'Decrease', inc: 'Increase',
+    dispense: n => 'Dispense ' + n + ' ' + (n === 1 ? 'unit' : 'units'), dispensing: 'Dispensing…',
+    dispensed: 'Dispensed', undone: 'Undone', remaining: 'Remaining: ', undo: 'Undo', another: 'Dispense another',
+    outNote: 'This item is out of stock. Tell the stock manager.', returned: n => 'Returned ' + n + ' to stock',
+    daysLeft: (d, a) => '<b>≈ ' + d + ' days</b> of stock · uses about ' + a + ' a day',
+    noUsage: 'Days left appear after a few days of use',
+    takeFirst: (d, q) => 'Take first: <b>expires ' + d + '</b> (' + q + ' units)',
+    expired: (d, q) => '<b>Expired ' + d + '</b> · ' + q + ' units, remove from the box',
+    expShort: d => 'exp ' + d,
+    addCart: 'Add to cart', addCartN: n => 'Add to cart (' + n + ' in cart)', onlyThis: 'Dispense only this one', addedCart: 'Added to cart',
+    cartBar: (n, u) => '<b>' + n + (n === 1 ? ' item' : ' items') + '</b> in cart · ' + u + (u === '1' ? ' unit' : ' units'), review: 'Review',
+    cart: 'Cart', cartEmpty: 'The cart is empty', dispAll: u => 'Dispense all · ' + u + ' units', scanNext: 'Scan next box', emptyCart: 'Empty cart',
+    allDone: 'All dispensed', undoAll: 'Undo all', done: 'Done', left: 'left ',
+    shortMany: list => 'Not enough stock for: ' + list, notEnough: n => 'Not enough stock. Available now: ' + n,
+    removedErr: 'This item was removed from the stock list.', busy: 'Many people are dispensing right now. Try again.', saveErr: 'Could not save. Check your connection and try again.',
+    reading: 'Reading code…', readFail: 'Could not read the code. Move closer and keep the code in focus.', notOurs: 'This code does not belong to the stock room', photoFail: 'Could not open the photo. Try again.',
+    notFoundCode: 'This code is not in the stock list',
+    logLoading: 'Loading activity…', logFail: 'Could not load activity', logFailSub: 'Check your connection and open the tab again.',
+    logEmpty: 'Nothing dispensed yet', logEmptySub: 'Every unit taken shows here with who took it and when.', logNote: 'Last 100 entries. The full history is in the Log sheet.',
+    detailsChanged: 'details changed', expiryUpdated: 'expiry dates updated', unknown: 'Unknown',
+    types: { Dispensed: 'Dispensed', Undo: 'Undo', Restock: 'Restock', Count: 'Count', Edited: 'Edited', Added: 'Added', Removed: 'Removed', Expiry: 'Expiry' },
+    labelsTitle: 'Box labels', labelsIntro: 'Print this page on A4 (Ctrl+P, or Share → Print on a phone), cut out the labels and stick each one on its box. Each code is fixed to one item and opens it straight from the phone camera.',
+    labelsPh: 'Show only some labels (item, size or number)', printLabels: 'Print labels', noLabels: 'No labels match', noLabelsSub: 'Clear the search to show all labels.',
+    pinTitle: 'Manager access', pinSub: 'Restock, count, edit, add items and see reports. Enter the manager PIN.', unlock: 'Unlock', checking: 'Checking…',
+    badPin: 'Wrong PIN. Manager mode is locked.', lockedPin: 'Too many wrong PINs. Try again in 10 minutes.', noPin: 'Manager mode is off. Set ADMIN_PIN in Code.gs.',
+    modeOn: 'Manager mode on', modeOff: 'Manager mode locked', addNew: '+ Add new item', lock: 'Lock', tapHint: 'Tap an item, or scan its box, to restock, count, edit or remove it.', findItem: 'Find an item',
+    orderSoon: 'Order soon', orderSoonSub: n => n + ' items', orderLine: (d, s) => (d == null ? '' : '≈ ' + d + ' days left') + (s ? (d == null ? '' : ' · ') + 'order about ' + s : ''),
+    nothingOrder: 'Nothing to order right now.', expSoon: 'Expiring soon', expSoonSub: d => 'within ' + d + ' days', nothingExp: 'No batches expire soon. Add expiry dates when you restock.',
+    report: 'Weekly report', reportSub: 'An Excel report (usage per item and per staff, reorder list, expiring batches) is emailed every Sunday at 7:00. Turn it on once by running installWeeklyReport in Apps Script.',
+    sendNow: 'Email the report now', sending: 'Sending…', sentTo: e => 'Report sent to ' + e, allItems: 'All items',
+    mgrTools: 'Manager tools', restockL: 'Restock: add a delivery', unitsPh: 'Units', expOpt: 'Expiry (optional)', add: 'Add',
+    countL: 'Count: set the real balance', countedPh: n => 'Counted: ' + n, set: 'Set',
+    nameL: 'Item name', specL: 'Size / spec', minL: 'Low-stock alert at', catL: 'Category', saveDetails: 'Save details',
+    printLabel: 'Print label', removeItem: 'Remove item', removeAgain: 'Tap again to remove',
+    batchesL: 'Expiry dates', noBatches: 'No expiry dates recorded for this item.', untracked: n => n + ' units without an expiry date',
+    shelfL: 'Record expiry for stock already on the shelf', qtyPh: 'Qty', saveBatch: 'Save', removeBatch: 'Remove', removeBatchAgain: 'Sure?',
+    okAdded: n => 'Added. Balance is now ' + n, okSet: n => 'Balance set to ' + n, okSaved: 'Details saved', okRemoved: 'Item removed. Its history stays in the Log sheet.',
+    okBatch: 'Expiry date saved', okBatchDel: 'Expiry date removed', enterNum: 'Enter a number first', wholeNum: 'Enter a whole number.', enterItem: 'Enter the item name.',
+    badDate: 'Pick a valid date.', batchBig: n => 'Only ' + n + ' units have no expiry date yet. Lower the quantity.',
+    newItem: 'New item', specOpt: 'Size / spec (optional)', qtyNow: 'Quantity now', addItem: 'Add item', adding: 'Adding…', newNote: 'The item gets its own fixed QR code. Print its label next.',
+    addedNo: no => 'Added #' + no + '. Print its label now.', labelReady: no => 'Label for #' + no + ' is ready', printThis: 'Print this label', mgrNew: 'Manager · New item',
+    scanArrow: 'Scan → Dispense',
+    alreadyTapped: 'Already counted a moment ago. Tap "Dispense another" if you need more.',
+    tapCart: 'Added 1 to the cart', tapNameFirst: 'Enter your name once. After that, every tap on a box takes 1 unit straight away.',
+    nfcLink: 'NFC tag link (one tap = 1 unit)', copy: 'Copy', copied: 'Link copied',
+    loginTitle: 'Sign in', loginSub: 'Once only on this phone. Your manager gives you your username and password.', username: 'Username', password: 'Password',
+    signIn: 'Sign in', signingIn: 'Signing in…', loginFill: 'Enter your username and password.', badLogin: 'Wrong username or password.',
+    loginLocked: 'Too many wrong tries. Wait 15 minutes, or ask your manager.', accountOff: 'This account is stopped. Ask your manager.',
+    noNet: 'No internet. Connect and try again.', noApi: 'The app is not connected to the server yet (config.js).', signedOutMsg: 'You were signed out. Sign in again.',
+    mgrAccounts: 'Manager: staff accounts', account: 'Your account', signedAs: 'Signed in as', accountNote: 'To use another account on this phone, ask your manager.',
+    install: 'Install', savedOffline: 'Saved on this phone. It will be sent when the internet is back.', queuedNote: 'Waiting for internet to send.',
+    pendingN: n => n + (n === 1 ? ' action' : ' actions') + ' waiting for internet. Tap to send now.', sendFail: 'An action could not be saved: ',
+    pointCam: 'Point the camera at the QR label', usePhoto: 'Use a photo', camFail: 'The camera could not open. Allow camera access, or use a photo.',
+    nfcStart: 'Tap boxes with NFC (keep this app open)', nfcOn: 'NFC on: touch a box', nfcFail: 'NFC could not start. Turn on NFC in settings.', nfcReadFail: 'Could not read that tag. Try again.',
+    staff: 'Staff accounts', addStaff: 'Add staff member', staffName: 'Full name', staffUser: 'Username (English letters or numbers)', staffPass: 'Password (6 or more)',
+    pwNote: 'Give the password to the staff member now. After saving it cannot be seen again; you can only set a new one.',
+    newPw: 'New password', savePw: 'Save password', stop: 'Stop', start: 'Start', signOutAll: 'Sign out phones', off: 'Stopped',
+    devicesN: n => n + (n === 1 ? ' phone' : ' phones'), lastLogin: d => 'last sign-in ' + d, never: 'not signed in yet', noStaff: 'No accounts yet. Add the first one above.',
+    userSaved: 'Saved', userStopped: 'Account stopped', userStarted: 'Account started', userSignedOut: 'Signed out of all phones',
+    badUser: 'Username: 3–30 English letters, numbers, dot, dash or underscore.', shortPw: 'Password must be 6 characters or more.', needName: 'Enter the name.', loading: 'Loading…',
+  },
+  ar: {
+    hospital: 'مستشفى تمير العام', title: 'مستودع التنويم',
+    tabStock: 'المخزون', tabLog: 'السجل', tabLabels: 'الملصقات', tabAdmin: 'المسؤول',
+    scanTitle: 'امسح كود البوكس', scanSub: 'وجّه الكاميرا على ملصق QR',
+    hint: 'اضغط امسح ووجّه الكاميرا على الملصق، ويفتح لك الصنف جاهز للصرف.',
+    stItems: 'الأصناف', stUnits: 'إجمالي الحبات', stLow: 'ناقص', stExp: 'قرب ينتهي', stBelow: 'تحت الهدف',
+    heroTitle: 'مستودع التنويم', heroSub: (i, u) => i + ' صنف · ' + u + ' حبة في المخزون',
+    belowStock: 'تحت الهدف', belowTag: ' · تحت الهدف',
+    targetFact: (t, a) => 'الهدف <b>' + t + '</b> · تنبيه أحمر تحت ' + a,
+    targetL: p => 'الكمية المستهدفة (تنبيه أحمر إذا نقصت ' + p + '%)', targetPh: 'بدون هدف',
+    searchPh: 'ابحث باسم الصنف أو المقاس أو الرقم', fixedCode: 'كل بوكس له كود ثابت', all: 'الكل',
+    item1: 'صنف', itemN: 'أصناف', noItems: 'ما فيه أصناف', noItemsSub: 'شغّل setup في Apps Script عشان تنزل الأصناف.',
+    noMatch: 'ما فيه نتائج', noMatchSub: 'جرّب كلمة ثانية أو اختر "الكل".',
+    inStock: 'متوفر', lowStock: 'ناقص', outStock: 'خلص',
+    setName: 'اكتب اسمك', dispAs: 'الصرف باسم ', whoTitle: 'مين يصرف؟', save: 'حفظ', close: 'إغلاق',
+    yourName: 'اسمك (ينحفظ في جوالك)', namePh: 'مثال: سارة', enterName: 'اكتب اسمك أول',
+    no: 'رقم', balance: 'الرصيد: ', outTag: ' · خلص', lowTag: ' · ناقص', dec: 'إنقاص', inc: 'زيادة',
+    dispense: n => n === 1 ? 'صرف حبة' : 'صرف ' + n + ' حبات', dispensing: 'جاري الصرف…',
+    dispensed: 'تم الصرف', undone: 'تم التراجع', remaining: 'المتبقي: ', undo: 'تراجع', another: 'صرف حبة ثانية',
+    outNote: 'الصنف خلص. بلّغ مسؤول المستودع.', returned: n => 'رجعت ' + n + ' للمخزون',
+    daysLeft: (d, a) => '<b>يكفي تقريباً ' + d + ' يوم</b> · الصرف حوالي ' + a + ' باليوم',
+    noUsage: 'الأيام المتبقية تطلع بعد كم يوم من الاستخدام',
+    takeFirst: (d, q) => 'خذ أول من: <b>ينتهي ' + d + '</b> (' + q + ' حبة)',
+    expired: (d, q) => '<b>منتهي ' + d + '</b> · ' + q + ' حبة، شيلها من البوكس',
+    expShort: d => 'ينتهي ' + d,
+    addCart: 'أضف للسلة', addCartN: n => 'أضف للسلة (فيها ' + n + ')', onlyThis: 'اصرف هذا بس', addedCart: 'انضاف للسلة',
+    cartBar: (n, u) => '<b>' + n + ' ' + (n === 1 ? 'صنف' : 'أصناف') + '</b> في السلة · ' + u + ' حبة', review: 'مراجعة',
+    cart: 'السلة', cartEmpty: 'السلة فاضية', dispAll: u => 'اصرف الكل · ' + u + ' حبة', scanNext: 'امسح البوكس اللي بعده', emptyCart: 'فضّ السلة',
+    allDone: 'تم صرف الكل', undoAll: 'تراجع عن الكل', done: 'تم', left: 'المتبقي ',
+    shortMany: list => 'الرصيد ما يكفي لـ: ' + list, notEnough: n => 'الرصيد ما يكفي. المتوفر: ' + n,
+    removedErr: 'هذا الصنف انحذف من القائمة.', busy: 'فيه ناس كثير يصرفون الحين. حاول مرة ثانية.', saveErr: 'ما انحفظ. تأكد من النت وحاول مرة ثانية.',
+    reading: 'جاري قراءة الكود…', readFail: 'ما قدرت أقرأ الكود. قرّب الجوال وخلّ الكود واضح.', notOurs: 'هذا الكود ما يخص المستودع', photoFail: 'ما قدرت أفتح الصورة. حاول مرة ثانية.',
+    notFoundCode: 'هذا الكود مو موجود في القائمة',
+    logLoading: 'جاري تحميل السجل…', logFail: 'ما قدرت أحمّل السجل', logFailSub: 'تأكد من النت وافتح التبويب مرة ثانية.',
+    logEmpty: 'ما فيه صرف للحين', logEmptySub: 'كل حبة تنصرف تطلع هنا مع اسم الموظف والوقت.', logNote: 'آخر 100 حركة. السجل الكامل في شيت Log.',
+    detailsChanged: 'تعديل بيانات', expiryUpdated: 'تحديث الصلاحية', unknown: 'غير معروف',
+    types: { Dispensed: 'صرف', Undo: 'تراجع', Restock: 'توريد', Count: 'جرد', Edited: 'تعديل', Added: 'إضافة', Removed: 'حذف', Expiry: 'صلاحية' },
+    labelsTitle: 'ملصقات البوكسات', labelsIntro: 'اطبع الصفحة على A4 (Ctrl+P، أو مشاركة ← طباعة في الجوال)، وقص الملصقات والصق كل واحد على البوكس حقه. كل كود ثابت لصنف واحد ويفتحه على طول من كاميرا الجوال.',
+    labelsPh: 'اعرض ملصقات معيّنة (اسم الصنف أو المقاس أو الرقم)', printLabels: 'اطبع الملصقات', noLabels: 'ما فيه ملصقات', noLabelsSub: 'امسح البحث عشان تطلع كل الملصقات.',
+    pinTitle: 'دخول المسؤول', pinSub: 'توريد، جرد، تعديل، إضافة أصناف، وتقارير. اكتب الرقم السري.', unlock: 'دخول', checking: 'جاري التحقق…',
+    badPin: 'الرقم السري غلط. انقفل وضع المسؤول.', lockedPin: 'محاولات غلط كثير. حاول بعد 10 دقايق.', noPin: 'وضع المسؤول مقفل. حط ADMIN_PIN في Code.gs.',
+    modeOn: 'تم الدخول', modeOff: 'تم القفل', addNew: '+ إضافة صنف', lock: 'قفل', tapHint: 'اضغط على الصنف، أو امسح البوكس، عشان توريد أو جرد أو تعديل أو حذف.', findItem: 'ابحث عن صنف',
+    orderSoon: 'اطلب قريب', orderSoonSub: n => n + ' صنف', orderLine: (d, s) => (d == null ? '' : 'باقي تقريباً ' + d + ' يوم') + (s ? (d == null ? '' : ' · ') + 'اطلب حوالي ' + s : ''),
+    nothingOrder: 'ما فيه شي يحتاج طلب الحين.', expSoon: 'قرب ينتهي', expSoonSub: d => 'خلال ' + d + ' يوم', nothingExp: 'ما فيه دفعات قريبة الانتهاء. سجّل تاريخ الانتهاء وقت التوريد.',
+    report: 'التقرير الأسبوعي', reportSub: 'كل أحد الساعة 7 الصبح يجيك تقرير Excel على الإيميل: الصرف لكل صنف ولكل موظف، الأصناف اللي تحتاج طلب، والدفعات قريبة الانتهاء. فعّله مرة وحدة بتشغيل installWeeklyReport في Apps Script.',
+    sendNow: 'أرسل التقرير الحين', sending: 'جاري الإرسال…', sentTo: e => 'انرسل التقرير إلى ' + e, allItems: 'كل الأصناف',
+    mgrTools: 'أدوات المسؤول', restockL: 'توريد: أضف الكمية الواصلة', unitsPh: 'الكمية', expOpt: 'الانتهاء (اختياري)', add: 'إضافة',
+    countL: 'جرد: الرصيد الفعلي', countedPh: n => 'المعدود: ' + n, set: 'حفظ',
+    nameL: 'اسم الصنف', specL: 'المقاس', minL: 'حد التنبيه', catL: 'الفئة', saveDetails: 'حفظ البيانات',
+    printLabel: 'اطبع الملصق', removeItem: 'حذف الصنف', removeAgain: 'اضغط مرة ثانية للحذف',
+    batchesL: 'تواريخ الانتهاء', noBatches: 'ما فيه تواريخ انتهاء مسجلة لهذا الصنف.', untracked: n => n + ' حبة بدون تاريخ انتهاء',
+    shelfL: 'سجّل تاريخ انتهاء لكمية موجودة على الرف', qtyPh: 'الكمية', saveBatch: 'حفظ', removeBatch: 'حذف', removeBatchAgain: 'متأكد؟',
+    okAdded: n => 'تمت الإضافة. الرصيد الحين ' + n, okSet: n => 'الرصيد صار ' + n, okSaved: 'تم الحفظ', okRemoved: 'انحذف الصنف. سجله محفوظ في شيت Log.',
+    okBatch: 'انحفظ تاريخ الانتهاء', okBatchDel: 'انحذف تاريخ الانتهاء', enterNum: 'اكتب رقم أول', wholeNum: 'اكتب رقم صحيح.', enterItem: 'اكتب اسم الصنف.',
+    badDate: 'اختر تاريخ صحيح.', batchBig: n => 'فيه بس ' + n + ' حبة بدون تاريخ انتهاء. قلّل الكمية.',
+    newItem: 'صنف جديد', specOpt: 'المقاس (اختياري)', qtyNow: 'الكمية الحالية', addItem: 'إضافة الصنف', adding: 'جاري الإضافة…', newNote: 'الصنف ياخذ كود QR ثابت. اطبع ملصقه بعدها.',
+    addedNo: no => 'انضاف رقم ' + no + '. اطبع ملصقه الحين.', labelReady: no => 'ملصق رقم ' + no + ' جاهز', printThis: 'اطبع الملصق', mgrNew: 'المسؤول · صنف جديد',
+    scanArrow: 'امسح ← اصرف',
+    alreadyTapped: 'انحسبت قبل شوي. اضغط "صرف حبة ثانية" إذا تبي زيادة.',
+    tapCart: 'انضافت حبة للسلة', tapNameFirst: 'اكتب اسمك مرة وحدة، وبعدها كل لمسة على البوكس تصرف حبة على طول.',
+    nfcLink: 'رابط ملصق NFC (لمسة = حبة)', copy: 'نسخ', copied: 'انسخ الرابط',
+    loginTitle: 'تسجيل الدخول', loginSub: 'مرة وحدة بس في هذا الجوال. المسؤول يعطيك اسم المستخدم وكلمة السر.', username: 'اسم المستخدم', password: 'كلمة السر',
+    signIn: 'دخول', signingIn: 'جاري الدخول…', loginFill: 'اكتب اسم المستخدم وكلمة السر.', badLogin: 'اسم المستخدم أو كلمة السر غلط.',
+    loginLocked: 'محاولات غلط كثيرة. انتظر 15 دقيقة أو كلّم المسؤول.', accountOff: 'هذا الحساب موقوف. كلّم المسؤول.',
+    noNet: 'ما فيه نت. اتصل وجرّب مرة ثانية.', noApi: 'التطبيق مو مربوط بالسيرفر للحين (config.js).', signedOutMsg: 'انتهى دخولك. سجّل دخول مرة ثانية.',
+    mgrAccounts: 'المسؤول: حسابات الموظفين', account: 'حسابك', signedAs: 'داخل باسم', accountNote: 'لو تبي حساب ثاني على هذا الجوال، كلّم المسؤول.',
+    install: 'ثبّت', savedOffline: 'انحفظ في الجوال، وبينرسل أول ما يرجع النت.', queuedNote: 'بانتظار النت عشان ينرسل.',
+    pendingN: n => n + ' حركة بانتظار النت. اضغط عشان ترسلها الحين.', sendFail: 'حركة ما انحفظت: ',
+    pointCam: 'وجّه الكاميرا على ملصق QR', usePhoto: 'استخدم صورة', camFail: 'الكاميرا ما فتحت. اسمح للتطبيق بالكاميرا، أو استخدم صورة.',
+    nfcStart: 'المس البوكسات بالـNFC (خلّ التطبيق مفتوح)', nfcOn: 'الـNFC شغّال: المس أي بوكس', nfcFail: 'الـNFC ما اشتغل. شغّله من الإعدادات.', nfcReadFail: 'ما انقرا الملصق. جرّب مرة ثانية.',
+    staff: 'حسابات الموظفين', addStaff: 'إضافة موظف', staffName: 'الاسم الكامل', staffUser: 'اسم المستخدم (حروف إنجليزي أو أرقام)', staffPass: 'كلمة السر (6 خانات أو أكثر)',
+    pwNote: 'أعط الموظف كلمة السر الحين. بعد الحفظ ما تقدر تشوفها، تقدر بس تحط له وحدة جديدة.',
+    newPw: 'كلمة سر جديدة', savePw: 'حفظ كلمة السر', stop: 'إيقاف', start: 'تفعيل', signOutAll: 'إخراج من الأجهزة', off: 'موقوف',
+    devicesN: n => n + ' جهاز', lastLogin: d => 'آخر دخول ' + d, never: 'ما دخل للحين', noStaff: 'ما فيه حسابات للحين. أضف أول حساب من فوق.',
+    userSaved: 'انحفظ', userStopped: 'انوقف الحساب', userStarted: 'تفعّل الحساب', userSignedOut: 'طلع من كل الأجهزة',
+    badUser: 'اسم المستخدم: من 3 إلى 30 حرف إنجليزي أو رقم أو . - _', shortPw: 'كلمة السر لازم 6 خانات أو أكثر.', needName: 'اكتب الاسم.', loading: 'جاري التحميل…',
+  },
+};
+const CAT_AR = {
+  fluids: 'المحاليل الوريدية', meds: 'الأدوية والتغذية', syringes: 'السرنجات والإبر', iv: 'الكانيولا والتسريب',
+  lab: 'المختبر والعينات', airway: 'التنفس ومجرى الهواء', cath: 'القساطر والأنابيب', ppe: 'معدات الوقاية', wound: 'الجروح ومستلزمات عامة', other: 'أخرى',
+};
+const store = {
+  get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} },
+};
+const sess = {
+  get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} },
+};
+let lang = store.get('sr-lang') === 'ar' ? 'ar' : 'en';
+const T = k => STR[lang][k] ?? STR.en[k] ?? k;
+let nf, df, tf;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const loc = lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB';
+  nf = new Intl.NumberFormat('en-US');
+  df = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' });
+  tf = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = T(el.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = T(el.dataset.tp));
+  $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
+  $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'English' : 'العربية');
+}
+
+// ---------- helpers ----------
+const CATS = [
+  ['fluids', 'IV Fluids'], ['meds', 'Medications & Nutrition'], ['syringes', 'Syringes & Needles'],
+  ['iv', 'IV Access & Infusion'], ['lab', 'Laboratory & Specimens'], ['airway', 'Airway & Respiratory'],
+  ['cath', 'Catheters & Tubes'], ['ppe', 'PPE'], ['wound', 'Wound Care & General'], ['other', 'Other'],
+];
+const S = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+  fluids: `<svg ${S}><path d="M8 3h8v9a4 4 0 0 1-8 0z"/><path d="M8 7h8M12 16v5M10 21h4"/></svg>`,
+  meds: `<svg ${S}><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="m9.6 9.2 4.9 6.6"/></svg>`,
+  syringes: `<svg ${S}><path d="m18 2 4 4M20 4l-3 3M17 7 7 17l-3 1 1-3L15 5z"/><path d="m12 8 2 2M10 10l2 2M8 12l2 2M2 22l3-4"/></svg>`,
+  iv: `<svg ${S}><path d="M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/><path d="M10 13h4M12 11v4"/></svg>`,
+  lab: `<svg ${S}><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></svg>`,
+  airway: `<svg ${S}><path d="M12 3v7M12 10c-2 0-3 2-4.5 2S4 10 4 13v4c0 2 1.5 3 3 3s3-1 3-3v-5M12 10c2 0 3 2 4.5 2S20 10 20 13v4c0 2-1.5 3-3 3s-3-1-3-3v-5"/></svg>`,
+  cath: `<svg ${S}><path d="M5 3v6a4 4 0 0 0 4 4h6a4 4 0 0 1 4 4v4"/><circle cx="5" cy="3" r="1"/><path d="M17 21h4"/></svg>`,
+  ppe: `<svg ${S}><path d="M12 3 5 6v5c0 5 3 8.5 7 10 4-1.5 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  wound: `<svg ${S}><rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10 10h.01M14 14h.01M12 12h.01M10 14h.01M14 10h.01"/></svg>`,
+  other: `<svg ${S}><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`,
+};
+const TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>`;
+const I_CLOCK = `<svg ${S}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+const I_TARGET = `<svg ${S}><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>`;
+const I_CAL = `<svg ${S}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`;
+
+const $ = s => document.querySelector(s);
+const fmt = n => nf.format(Number(n) || 0);
+const fmtDate = ms => df.format(new Date(ms));
+const run = (fn, ...args) => SR.call(fn, args);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'svg' || k === 'html') el.innerHTML = v; // our own SVG, or our strings with esc()'d values
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; el.append(c.nodeType ? c : String(c)); }
+  return el;
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
+
+// ---------- state ----------
+let items = new Map((BOOT.items || []).map(i => [i.id, i]));
+let logs = [];
+const ui = { tab: 'stock', cat: 'all', q: '', lowOnly: false, expOnly: false, belowOnly: false };
+let sheet = null;
+let myName = (SR.me() || {}).name || '';
+let pin = sess.get('sr-pin');
+let admin = !!pin;
+let cart = loadCart();
+
+const catName = it => lang === 'ar' ? (CAT_AR[it.cat] || it.catName || CAT_AR.other) : (it.catName || (CATS.find(c => c[0] === it.cat) || [, 'Other'])[1]);
+const catLabel = k => lang === 'ar' ? CAT_AR[k] : (CATS.find(c => c[0] === k) || [, k])[1];
+const TARGET_PCT = Number(SET.targetPct) || 25;
+const targetEdge = it => it.target > 0 ? it.target * (1 - TARGET_PCT / 100) : 0;
+const status = it => it.qty <= 0 ? 'out' : (it.target > 0 && it.qty < targetEdge(it) ? 'below' : (it.qty <= (it.min || 0) ? 'low' : ''));
+const pillClass = st => st === 'below' ? 'out' : st;
+const sorted = () => [...items.values()].sort((a, b) => (a.no || 0) - (b.no || 0));
+const now = () => Date.now();
+const warnEdge = () => now() + SET.expWarnDays * 864e5;
+const nextBatch = it => (it.batches || []).find(b => b.qty > 0);
+const expClass = ms => ms < now() ? 'bad' : (ms < now() + 30 * 864e5 ? 'bad' : (ms < warnEdge() ? 'warn' : ''));
+const expiringSoon = it => { const b = nextBatch(it); return !!b && b.exp <= warnEdge(); };
+
+function renderMe() {
+  const b = $('#meBtn'); b.replaceChildren();
+  if (myName) b.append(T('dispAs'), h('b', null, myName)); else b.append(T('setName'));
+}
+$('#meBtn').addEventListener('click', () => { sheet = { phase: 'name' }; renderSheet(); });
+$('#langBtn').addEventListener('click', () => {
+  lang = lang === 'ar' ? 'en' : 'ar'; store.set('sr-lang', lang);
+  applyLang(); renderMe(); renderAll(); renderCartBar();
+  if (ui.tab === 'log') renderLog(); if (ui.tab === 'labels') renderLabels(); if (ui.tab === 'admin') renderAdmin();
+  if (sheet) renderSheet();
+});
+
+// ---------- cart (kept on this phone, so scanning with the camera keeps it) ----------
+function loadCart() {
+  try { const c = JSON.parse(store.get('sr-cart') || 'null'); if (c && Date.now() - c.ts < 2 * 3600e3 && Array.isArray(c.lines)) return c.lines; } catch (e) {}
+  return [];
+}
+function saveCart() { store.set('sr-cart', cart.length ? JSON.stringify({ ts: Date.now(), lines: cart }) : ''); renderCartBar(); }
+const cartUnits = () => cart.reduce((a, l) => a + l.n, 0);
+function addToCart(id, n) {
+  const it = items.get(id); if (!it) return;
+  const l = cart.find(x => x.id === id);
+  if (l) l.n = Math.min(it.qty, l.n + n); else cart.push({ id, n: Math.min(it.qty, n) });
+  saveCart();
+}
+function renderCartBar() {
+  cart = cart.filter(l => items.has(l.id));
+  const bar = $('#cartbar');
+  const show = cart.length > 0 && !sheet;
+  bar.hidden = !show;
+  document.body.classList.toggle('has-cart', cart.length > 0);
+  if (!show) return;
+  bar.replaceChildren(h('span', { html: T('cartBar')(cart.length, fmt(cartUnits())) }), h('span', { class: 'go' }, T('review')));
+}
+$('#cartbar').addEventListener('click', () => { sheet = { phase: 'cart' }; renderSheet(); });
+
+// ---------- stock ----------
+function renderStats() {
+  const arr = [...items.values()];
+  $('#heroSub').textContent = T('heroSub')(fmt(arr.length), fmt(arr.reduce((a, b) => a + (Number(b.qty) || 0), 0)));
+  $('#st-below').textContent = fmt(arr.filter(i => status(i) === 'below').length);
+  $('#st-belowbtn').setAttribute('aria-pressed', String(ui.belowOnly));
+  $('#st-low').textContent = fmt(arr.filter(i => status(i) === 'low' || status(i) === 'out').length);
+  $('#st-exp').textContent = fmt(arr.filter(expiringSoon).length);
+  $('#st-lowbtn').setAttribute('aria-pressed', String(ui.lowOnly));
+  $('#st-expbtn').setAttribute('aria-pressed', String(ui.expOnly));
+}
+function renderChips() {
+  const c = $('#chips'); c.replaceChildren();
+  const present = new Set([...items.values()].map(i => i.cat));
+  const mk = (k, label) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.cat === k), onclick: () => { ui.cat = k; renderChips(); renderList(); } }, label);
+  c.append(mk('all', T('all')), ...CATS.filter(([k]) => present.has(k)).map(([k]) => mk(k, catLabel(k))));
+}
+function matches(it) {
+  if (ui.cat !== 'all' && it.cat !== ui.cat) return false;
+  if (ui.lowOnly && !(status(it) === 'low' || status(it) === 'out')) return false;
+  if (ui.belowOnly && status(it) !== 'below') return false;
+  if (ui.expOnly && !expiringSoon(it)) return false;
+  const q = ui.q.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [it.name, it.spec, String(it.no), it.catName, CAT_AR[it.cat]].join(' ').toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+function renderList() {
+  const list = $('#list'); list.replaceChildren();
+  if (!items.size) { list.append(h('div', { class: 'empty' }, h('b', null, T('noItems')), T('noItemsSub'))); return; }
+  const arr = sorted().filter(matches);
+  if (!arr.length) { list.append(h('div', { class: 'empty' }, h('b', null, T('noMatch')), T('noMatchSub'))); return; }
+  const frag = document.createDocumentFragment();
+  for (const [k] of CATS) {
+    const g = arr.filter(i => i.cat === k); if (!g.length) continue;
+    frag.append(h('section', { class: 'group' },
+      h('h2', null, k === 'other' ? catName(g[0]) : catLabel(k), h('span', null, g.length + ' ' + (g.length === 1 ? T('item1') : T('itemN')))),
+      h('div', { class: 'rows' }, g.map(row))));
+  }
+  list.append(frag);
+}
+function row(it) {
+  const st = status(it);
+  const b = nextBatch(it);
+  const small = h('small', null, h('bdi', null, [it.spec, '#' + it.no].filter(Boolean).join(' · ')));
+  if (b && b.exp <= warnEdge()) small.append(' · ', h('span', { class: 'exp ' + (b.exp < now() + 30 * 864e5 ? 'bad' : '') }, T('expShort')(fmtDate(b.exp))));
+  return h('button', { class: 'row', type: 'button', onclick: () => openItem(it.id) },
+    h('div', { class: 'ico', svg: ICONS[it.cat] || ICONS.other, 'aria-hidden': 'true' }),
+    h('div', { class: 'meta' }, h('b', { dir: 'auto' }, it.name), small),
+    h('span', { class: 'pill num ' + pillClass(st), title: st === 'out' ? T('outStock') : st === 'below' ? T('belowStock') : st === 'low' ? T('lowStock') : T('inStock') }, fmt(it.qty)));
+}
+function renderAll() { renderStats(); renderChips(); renderList(); renderCartBar(); }
+
+// ---------- sheet ----------
+function openItem(id) {
+  if (!items.has(id)) { toast(T('notFoundCode')); return; }
+  sheet = { id, n: 1, phase: 'ready' };
+  renderSheet();
+}
+function closeSheet() { sheet = null; $('#overlay').hidden = true; $('#overlay').replaceChildren(); renderCartBar(); }
+function nameField() { return document.createDocumentFragment(); }
+function nameFieldOld(autofocus) {
+  return h('div', { class: 'who' },
+    h('label', { for: 'whoName' }, T('yourName')),
+    h('input', { id: 'whoName', type: 'text', autocomplete: 'name', maxlength: '60', value: myName, placeholder: T('namePh'), autofocus: autofocus || null }));
+}
+function readName() { return myName; }
+function readNameOld() {
+  const el = $('#whoName'); if (!el) return myName;
+  const v = el.value.trim();
+  if (v && v !== myName) { myName = v; store.set('sr-name', v); renderMe(); }
+  return v;
+}
+const bar = (label, onClose) => h('div', { class: 'bar' }, h('span', null, label), h('button', { class: 'x', type: 'button', 'aria-label': T('close'), onclick: onClose || closeSheet }, '×'));
+function show(s, dismissable) {
+  const ov = $('#overlay');
+  ov.replaceChildren(s); ov.hidden = false;
+  ov.onclick = e => { if (dismissable && e.target === ov && !(sheet && (sheet.adminBusy || sheet.phase === 'busy'))) closeSheet(); };
+  renderCartBar();
+}
+function facts(it) {
+  const f = h('div', { class: 'facts' });
+  if (it.target > 0) f.append(h('div', { class: 'fact ' + (status(it) === 'below' ? 'bad' : '') }, h('span', { svg: I_TARGET }),
+    h('span', { html: T('targetFact')(fmt(it.target), fmt(Math.ceil(targetEdge(it)))) })));
+  if (it.daysLeft != null) f.append(h('div', { class: 'fact ' + (it.daysLeft < 7 ? 'bad' : it.daysLeft < SET.coverDays ? 'warn' : '') }, h('span', { svg: I_CLOCK }), h('span', { html: T('daysLeft')(fmt(it.daysLeft), esc(it.avg)) })));
+  else if (it.qty > 0) f.append(h('div', { class: 'fact' }, h('span', { svg: I_CLOCK }), h('span', null, T('noUsage'))));
+  const b = nextBatch(it);
+  if (b) {
+    const c = expClass(b.exp);
+    f.append(h('div', { class: 'fact ' + c }, h('span', { svg: I_CAL }), h('span', { html: (b.exp < now() ? T('expired') : T('takeFirst'))(esc(fmtDate(b.exp)), fmt(b.qty)) })));
+  }
+  return f;
+}
+function renderSheet() {
+  if (!sheet) { $('#overlay').hidden = true; renderCartBar(); return; }
+  const s = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true' });
+
+  if (sheet.phase === 'name') {
+    const me = SR.me() || {};
+    s.append(bar(T('account')), h('div', { class: 'card' }, h('p', null, T('signedAs')), h('b', { dir: 'auto' }, me.name || myName), h('small', { dir: 'ltr' }, me.username || '')),
+      h('p', { class: 'note' }, T('accountNote')),
+      h('button', { class: 'btn primary', type: 'button', onclick: closeSheet }, T('done')));
+    return show(s, true);
+  }
+  if (sheet.phase === 'users') { renderUsers(s); return show(s, true); }
+  if (sheet.phase === 'new') { s.append(bar(T('mgrNew')), newItemForm()); return show(s, false); }
+  if (sheet.phase === 'cart' || sheet.phase === 'cartBusy') { renderCart(s); return show(s, sheet.phase === 'cart'); }
+  if (sheet.phase === 'cartDone') { renderCartDone(s); return show(s, true); }
+
+  const it = items.get(sheet.id);
+  if (!it) { closeSheet(); return; }
+  const st = status(it);
+  s.setAttribute('aria-label', it.name);
+  s.append(bar(catName(it) + ' · ' + T('no') + ' ' + it.no));
+  s.append(h('div', { class: 'hero', svg: ICONS[it.cat] || ICONS.other, 'aria-hidden': 'true' }));
+  s.append(h('h3', { dir: 'auto' }, it.name));
+  if (it.spec) s.append(h('div', { class: 'spec', dir: 'auto' }, it.spec));
+
+  if (sheet.phase === 'done') {
+    s.append(h('div', { class: 'done' }, h('div', { class: 'tick', svg: TICK }), sheet.undone ? T('undone') : T('dispensed')));
+    s.append(h('div', { class: 'left num' }, T('remaining') + fmt(it.qty)));
+    if (sheet.queued && !sheet.undone) s.append(h('p', { class: 'note' }, T('queuedNote')));
+    const canUndo = !sheet.undone && Date.now() < sheet.undoUntil;
+    s.append(h('div', { class: 'two' },
+      h('button', { class: 'btn', type: 'button', disabled: !canUndo || sheet.busy, onclick: undo }, T('undo')),
+      h('button', { class: 'btn primary', type: 'button', disabled: it.qty <= 0, onclick: () => { sheet = { id: it.id, n: 1, phase: 'ready' }; renderSheet(); } }, T('another'))));
+    if (canUndo) setTimeout(() => { if (sheet && sheet.phase === 'done') renderSheet(); }, sheet.undoUntil - Date.now() + 50);
+  } else {
+    s.append(h('div', { class: 'balance num ' + pillClass(st) }, T('balance'), h('b', null, fmt(it.qty)), st === 'out' ? T('outTag') : st === 'below' ? T('belowTag') : st === 'low' ? T('lowTag') : ''));
+    s.append(facts(it));
+    sheet.n = Math.max(1, Math.min(sheet.n, Math.max(1, it.qty)));
+    s.append(h('div', { class: 'stepper' },
+      h('button', { type: 'button', 'aria-label': T('dec'), disabled: sheet.n <= 1, onclick: () => { sheet.n--; renderSheet(); } }, '−'),
+      h('output', { class: 'num', 'aria-live': 'polite' }, fmt(sheet.n)),
+      h('button', { type: 'button', 'aria-label': T('inc'), disabled: sheet.n >= it.qty, onclick: () => { sheet.n++; renderSheet(); } }, '+')));
+    const inCart = cart.length > 0;
+    const busy = sheet.phase === 'busy';
+    if (!myName && !inCart) s.append(nameField(false));
+    const toCart = () => { addToCart(it.id, sheet.n); toast(T('addedCart')); closeSheet(); };
+    if (inCart) {
+      s.append(h('button', { class: 'cta', type: 'button', disabled: busy || it.qty <= 0, onclick: toCart }, T('addCartN')(cart.length)));
+      s.append(h('button', { class: 'btn', type: 'button', disabled: busy || it.qty <= 0, onclick: dispense }, busy ? T('dispensing') : T('onlyThis')));
+    } else {
+      s.append(h('button', { class: 'cta', type: 'button', disabled: busy || it.qty <= 0, onclick: dispense }, busy ? T('dispensing') : T('dispense')(sheet.n)));
+      s.append(h('button', { class: 'btn', type: 'button', disabled: busy || it.qty <= 0, onclick: toCart }, T('addCart')));
+    }
+    if (it.qty <= 0) s.append(h('p', { class: 'note' }, T('outNote')));
+  }
+  if (sheet.added) s.append(h('div', { class: 'newlabel' },
+    h('div', { svg: qrSvg(it.id) }), h('b', null, T('labelReady')(it.no)),
+    h('button', { class: 'btn primary', type: 'button', onclick: () => printOnly(it) }, T('printThis'))));
+  if (admin && sheet.phase !== 'busy') s.append(adminBox(it));
+  show(s, true);
+}
+
+// ---------- cart sheet ----------
+function scanButton(label) {
+  const input = h('input', { type: 'file', accept: 'image/*', capture: 'environment', 'aria-label': label });
+  input.addEventListener('change', onScanFile);
+  const lab = h('label', { class: 'btn' }, label, input);
+  lab.addEventListener('click', e => { if (liveScanOK()) { e.preventDefault(); openScanner(); } });
+  return lab;
+}
+function renderCart(s) {
+  const busy = sheet.phase === 'cartBusy';
+  s.append(bar(T('cart')));
+  if (!cart.length) { s.append(h('div', { class: 'empty' }, h('b', null, T('cartEmpty'))), scanButton(T('scanNext'))); return; }
+  const lines = h('div', { class: 'lines' });
+  cart.forEach(l => {
+    const it = items.get(l.id); if (!it) return;
+    lines.append(h('div', { class: 'line' },
+      h('div', { class: 'meta' }, h('b', { dir: 'auto' }, it.name), h('small', null, h('bdi', null, [it.spec, '#' + it.no].filter(Boolean).join(' · ')), ' · ' + T('balance') + fmt(it.qty))),
+      h('div', { class: 'mini' },
+        h('button', { type: 'button', 'aria-label': T('dec'), disabled: busy || l.n <= 1, onclick: () => { l.n--; saveCart(); renderSheet(); } }, '−'),
+        h('output', { class: 'num' }, fmt(l.n)),
+        h('button', { type: 'button', 'aria-label': T('inc'), disabled: busy || l.n >= it.qty, onclick: () => { l.n++; saveCart(); renderSheet(); } }, '+')),
+      h('button', { class: 'rm', type: 'button', 'aria-label': T('removeBatch'), disabled: busy, onclick: () => { cart = cart.filter(x => x !== l); saveCart(); renderSheet(); } }, '×')));
+  });
+  s.append(lines);
+  if (!myName) s.append(nameField(false));
+  s.append(h('button', { class: 'cta', type: 'button', disabled: busy, onclick: dispenseCart }, busy ? T('dispensing') : T('dispAll')(fmt(cartUnits()))));
+  s.append(h('div', { class: 'two' }, scanButton(T('scanNext')),
+    h('button', { class: 'btn', type: 'button', disabled: busy, onclick: () => { cart = []; saveCart(); closeSheet(); } }, T('emptyCart'))));
+}
+function renderCartDone(s) {
+  s.append(bar(T('cart')));
+  s.append(h('div', { class: 'done' }, h('div', { class: 'tick', svg: TICK }), sheet.undone ? T('undone') : T('allDone')));
+  const lines = h('div', { class: 'lines' });
+  sheet.result.forEach(r => {
+    const it = items.get(r.id);
+    lines.append(h('div', { class: 'line ok' }, h('span', { class: 'tick', svg: TICK }),
+      h('div', { class: 'meta' }, h('b', { dir: 'auto' }, it ? it.name : r.id), h('small', null, h('bdi', null, it && it.spec ? it.spec : ''), ' −' + fmt(r.n))),
+      h('span', { class: 'chipx' }, T('left') + fmt(it ? it.qty : r.qty))));
+  });
+  s.append(lines);
+  const canUndo = !sheet.undone && Date.now() < sheet.undoUntil;
+  s.append(h('div', { class: 'two' },
+    h('button', { class: 'btn', type: 'button', disabled: !canUndo || sheet.busy, onclick: undoCart }, T('undoAll')),
+    h('button', { class: 'btn primary', type: 'button', onclick: closeSheet }, T('done'))));
+  if (canUndo) setTimeout(() => { if (sheet && sheet.phase === 'cartDone') renderSheet(); }, sheet.undoUntil - Date.now() + 50);
+}
+async function dispenseCart() {
+  const who = readName();
+  const lines = cart.map(l => ({ id: l.id, n: l.n }));
+  const crid = SR.rid();
+  const later = () => {
+    const res = lines.map(l => { const it = items.get(l.id); if (it) it.qty = Math.max(0, it.qty - l.n); return { id: l.id, n: l.n, qty: it ? it.qty : 0 }; });
+    const job = SR.queue('dispenseMany', [lines, who], crid);
+    cart = []; saveCart(); SR.cacheItems([...items.values()]);
+    sheet = { phase: 'cartDone', result: res, undoUntil: Date.now() + 20000, job, queued: true };
+    renderAll(); renderSheet(); toast(T('savedOffline'));
+  };
+  if (!navigator.onLine) return later();
+  sheet.phase = 'cartBusy'; renderSheet();
+  try {
+    const res = await SR.call('dispenseMany', [lines, who], { rid: crid });
+    res.forEach(r => { const it = items.get(r.id); if (it) it.qty = r.qty; });
+    cart = []; saveCart();
+    sheet = { phase: 'cartDone', result: res, undoUntil: Date.now() + 20000 };
+    renderAll();
+  } catch (e) {
+    if (SR.isNet(e)) return later();
+    toast(errText(e)); sheet = { phase: 'cart' }; refresh();
+  }
+  renderSheet();
+}
+async function undoCart() {
+  if (!sheet || sheet.busy) return;
+  if (sheet.job && SR.unqueue(sheet.job)) {
+    sheet.result.forEach(r => { const it = items.get(r.id); if (it) it.qty += r.n; });
+    sheet.undone = true; SR.cacheItems([...items.values()]); renderAll(); renderSheet(); return;
+  }
+  sheet.busy = true; renderSheet();
+  for (const r of sheet.result) {
+    if (r.undone) continue;
+    const it = items.get(r.id);
+    r.urid = r.urid || SR.rid();
+    try { const x = await SR.call('undoDispense', [r.id, r.n, myName], { rid: r.urid }); if (it) it.qty = x.qty; }
+    catch (e) {
+      if (!SR.isNet(e)) { toast(errText(e)); break; }
+      SR.queue('undoDispense', [r.id, r.n, myName], r.urid); if (it) it.qty += r.n;
+    }
+    r.undone = true;
+  }
+  if (sheet && sheet.result.every(r => r.undone)) sheet.undone = true;
+  renderAll();
+  if (sheet) sheet.busy = false;
+  renderSheet();
+}
+
+function errText(e) {
+  const m = String((e && e.message) || e || '');
+  const many = m.match(/SHORT_MANY:(.+)/);
+  if (many) return T('shortMany')(many[1].split(',').map(p => { const [id, q] = p.split('='); const it = items.get(id); return (it ? it.name + (it.spec ? ' ' + it.spec : '') : id) + ' (' + q + ')'; }).join('، '));
+  const short = m.match(/SHORT:(\d+)/);
+  if (short) return T('notEnough')(fmt(short[1]));
+  if (m.includes('NOT_FOUND')) return T('removedErr');
+  if (m.includes('BUSY')) return T('busy');
+  if (m.includes('NO_API')) return T('noApi');
+  if (m === 'NET') return T('noNet');
+  return T('saveErr');
+}
+function dispenseLater(id, n, who, rid) {
+  const it = items.get(id); if (it) it.qty = Math.max(0, it.qty - n);
+  SR.cacheItems([...items.values()]);
+  const job = SR.queue('dispense', [id, n, who], rid);
+  sheet = { id, n, phase: 'done', taken: n, undoUntil: Date.now() + 15000, job, queued: true };
+  renderAll(); renderSheet(); toast(T('savedOffline'));
+}
+async function dispense() {
+  if (!sheet || sheet.phase !== 'ready') return;
+  const who = readName();
+  const { id, n } = sheet;
+  const drid = SR.rid();
+  if (!navigator.onLine) return dispenseLater(id, n, who, drid);
+  sheet.phase = 'busy'; renderSheet();
+  try {
+    const r = await SR.call('dispense', [id, n, who], { rid: drid });
+    items.get(id).qty = r.qty;
+    sheet = { id, n, phase: 'done', taken: n, undoUntil: Date.now() + 15000 };
+    renderAll();
+  } catch (e) {
+    if (SR.isNet(e)) return dispenseLater(id, n, who, drid);
+    toast(errText(e)); sheet = { id, n: 1, phase: 'ready' };
+    refresh();
+  }
+  renderSheet();
+}
+/** NFC tag on a box (link has &tap=1): take 1 unit straight away. */
+async function quickTap(id) {
+  const it = items.get(id);
+  if (!it) { toast(T('notFoundCode')); return; }
+  let last = null;
+  try { last = JSON.parse(store.get('sr-lasttap') || 'null'); } catch (e) {}
+  // The same tag read twice in a few seconds is one tap.
+  if (last && last.id === id && Date.now() - last.ts < 8000) { openItem(id); toast(T('alreadyTapped')); return; }
+  if (cart.length) {
+    store.set('sr-lasttap', JSON.stringify({ id, ts: Date.now() }));
+    addToCart(id, 1); renderAll(); toast(T('tapCart'));
+    return;
+  }
+  if (!myName || it.qty <= 0) { openItem(id); if (!myName) toast(T('tapNameFirst')); return; }
+  store.set('sr-lasttap', JSON.stringify({ id, ts: Date.now() }));
+  sheet = { id, n: 1, phase: 'ready' };
+  await dispense();
+}
+function copyText(text, input) {
+  const ok = () => toast(T('copied'));
+  try {
+    navigator.clipboard.writeText(text).then(ok, () => { if (input) { input.select(); try { document.execCommand('copy'); ok(); } catch (e) {} } });
+  } catch (e) { if (input) { input.select(); try { document.execCommand('copy'); ok(); } catch (x) {} } }
+}
+async function undo() {
+  if (!sheet || sheet.phase !== 'done' || sheet.undone || sheet.busy) return;
+  const { id, taken } = sheet;
+  const it = items.get(id);
+  const putBack = msg => { if (it) it.qty += taken; sheet.undone = true; SR.cacheItems([...items.values()]); toast(msg); renderAll(); renderSheet(); };
+  if (sheet.job && SR.unqueue(sheet.job)) return putBack(T('returned')(fmt(taken)));
+  const urid = SR.rid();
+  if (!navigator.onLine) { SR.queue('undoDispense', [id, taken, myName], urid); return putBack(T('savedOffline')); }
+  sheet.busy = true; renderSheet();
+  try {
+    const r = await SR.call('undoDispense', [id, taken, myName], { rid: urid });
+    if (it) it.qty = r.qty; sheet.undone = true;
+    toast(T('returned')(fmt(taken))); renderAll();
+  } catch (e) {
+    if (SR.isNet(e)) { sheet.busy = false; SR.queue('undoDispense', [id, taken, myName], urid); return putBack(T('savedOffline')); }
+    toast(errText(e));
+  }
+  if (sheet) sheet.busy = false;
+  renderSheet();
+}
+
+// ---------- manager ----------
+const catOptions = (sel) => CATS.filter(c => c[0] !== 'other').map(([k, en]) => h('option', { value: en, selected: en === sel || null }, catLabel(k)));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+function adminBox(it) {
+  const busy = !!sheet.adminBusy;
+  const inp = (id, attrs) => h('input', Object.assign({ id, type: 'number', inputmode: 'numeric', min: '0' }, attrs));
+  const addIn = inp('adm-in', { min: '1', placeholder: T('unitsPh') });
+  const addExp = h('input', { id: 'adm-exp', type: 'date', min: today(), 'aria-label': T('expOpt') });
+  const setIn = inp('adm-set', { placeholder: T('countedPh')(fmt(it.qty)) });
+  const name = h('input', { id: 'adm-name', type: 'text', maxlength: '120', value: it.name, dir: 'auto' });
+  const spec = h('input', { id: 'adm-spec', type: 'text', maxlength: '60', value: it.spec || '', placeholder: '10 ml', dir: 'auto' });
+  const cat = h('select', { id: 'adm-cat' }, catOptions(it.catName));
+  const min = inp('adm-min', { value: String(it.min || 0) });
+  const target = inp('adm-target', { value: it.target ? String(it.target) : '', placeholder: T('targetPh') });
+  const bExp = h('input', { id: 'adm-bexp', type: 'date', 'aria-label': T('expOpt') });
+  const bQty = inp('adm-bqty', { min: '1', placeholder: T('qtyPh') });
+  const armed = sheet.confirmRemove;
+  const tracked = (it.batches || []).reduce((a, b) => a + b.qty, 0);
+  const batchList = h('div', { class: 'batches' });
+  if (!(it.batches || []).length) batchList.append(h('p', { class: 'note', style: 'text-align:start' }, T('noBatches')));
+  (it.batches || []).forEach(b => {
+    const arm = sheet.armBatch === b.b;
+    batchList.append(h('div', { class: 'batch' },
+      h('span', null, h('span', { class: 'chipx ' + expClass(b.exp) }, fmtDate(b.exp)), ' · ' + fmt(b.qty) + ' ' + (lang === 'ar' ? 'حبة' : 'units')),
+      h('button', { class: 'btn danger' + (arm ? ' armed' : ''), type: 'button', disabled: busy, onclick: () => {
+        if (!arm) { sheet.armBatch = b.b; renderSheet(); return; }
+        adminDo('deleteBatch', [b.b], () => T('okBatchDel'));
+      } }, arm ? T('removeBatchAgain') : T('removeBatch'))));
+  });
+  if (tracked < it.qty && (it.batches || []).length) batchList.append(h('p', { class: 'note', style: 'text-align:start' }, T('untracked')(fmt(it.qty - tracked))));
+  return h('div', { class: 'admin' },
+    h('h4', null, T('mgrTools'), h('span', null, 'PIN')),
+    h('div', null, h('label', { for: 'adm-in' }, T('restockL')),
+      h('div', { class: 'field three' }, addIn, addExp,
+        h('button', { class: 'btn ok', type: 'button', disabled: busy, onclick: () => adminDo('restock', [it.id, addIn.value], r => T('okAdded')(fmt(r.qty)), false, addExp.value || '') }, T('add')))),
+    h('div', null, h('label', { for: 'adm-set' }, T('countL')),
+      h('div', { class: 'field' }, setIn,
+        h('button', { class: 'btn', type: 'button', disabled: busy, onclick: () => adminDo('setBalance', [it.id, setIn.value], r => T('okSet')(fmt(r.qty))) }, T('set')))),
+    h('div', { class: 'sect' }, h('label', null, T('batchesL')), batchList,
+      h('label', { for: 'adm-bexp' }, T('shelfL')),
+      h('div', { class: 'field three' }, bExp, bQty,
+        h('button', { class: 'btn', type: 'button', disabled: busy, onclick: () => {
+          if (!bExp.value) { toast(T('badDate')); return; }
+          adminDo('addBatch', [it.id, bExp.value, bQty.value], () => T('okBatch'));
+        } }, T('saveBatch')))),
+    h('div', { class: 'form' },
+      h('div', null, h('label', { for: 'adm-name' }, T('nameL')), name),
+      h('div', { class: 'pair' },
+        h('div', null, h('label', { for: 'adm-spec' }, T('specL')), spec),
+        h('div', null, h('label', { for: 'adm-min' }, T('minL')), min)),
+      h('div', null, h('label', { for: 'adm-target' }, T('targetL')(TARGET_PCT)), target),
+      h('div', null, h('label', { for: 'adm-cat' }, T('catL')), cat),
+      h('button', { class: 'btn', type: 'button', disabled: busy, onclick: () => adminDo('updateItem', [it.id, { name: name.value, spec: spec.value, cat: cat.value, min: min.value, target: target.value }], () => T('okSaved')) }, T('saveDetails'))),
+    (() => {
+      const nfcUrl = SR.siteUrl() + 'tap.html?box=' + encodeURIComponent(it.id);
+      const inp = h('input', { id: 'adm-nfc', type: 'text', readonly: true, value: nfcUrl, dir: 'ltr', style: 'font-size:.75rem' });
+      return h('div', null, h('label', { for: 'adm-nfc' }, T('nfcLink')),
+        h('div', { class: 'field' }, inp, h('button', { class: 'btn', type: 'button', onclick: () => copyText(nfcUrl, inp) }, T('copy'))));
+    })(),
+    h('div', { class: 'two' },
+      h('button', { class: 'btn', type: 'button', onclick: () => printOnly(it) }, T('printLabel')),
+      h('button', { class: 'btn danger' + (armed ? ' armed' : ''), type: 'button', disabled: busy, onclick: () => {
+        if (!sheet.confirmRemove) { sheet.confirmRemove = true; renderSheet(); return; }
+        adminDo('removeItem', [it.id], () => T('okRemoved'), true);
+      } }, armed ? T('removeAgain') : T('removeItem'))));
+}
+function newItemForm() {
+  const f = sheet.form || (sheet.form = { name: '', spec: '', cat: CATS[0][1], qty: '', min: '', expiry: '' });
+  const bind = (el, k) => { el.addEventListener('input', () => f[k] = el.value); el.addEventListener('change', () => f[k] = el.value); return el; };
+  const name = bind(h('input', { id: 'new-name', type: 'text', maxlength: '120', value: f.name, placeholder: 'Gauze Swab', autofocus: true, dir: 'auto' }), 'name');
+  const spec = bind(h('input', { id: 'new-spec', type: 'text', maxlength: '60', value: f.spec, placeholder: '10x10 cm', dir: 'auto' }), 'spec');
+  const cat = bind(h('select', { id: 'new-cat' }, catOptions(f.cat)), 'cat');
+  const qty = bind(h('input', { id: 'new-qty', type: 'number', inputmode: 'numeric', min: '0', value: f.qty, placeholder: '0' }), 'qty');
+  const min = bind(h('input', { id: 'new-min', type: 'number', inputmode: 'numeric', min: '0', value: f.min, placeholder: '0' }), 'min');
+  const tgt = bind(h('input', { id: 'new-target', type: 'number', inputmode: 'numeric', min: '0', value: f.target || '', placeholder: T('targetPh') }), 'target');
+  const exp = bind(h('input', { id: 'new-exp', type: 'date', min: today(), value: f.expiry }), 'expiry');
+  return h('div', { class: 'form' },
+    h('div', null, h('label', { for: 'new-name' }, T('nameL')), name),
+    h('div', null, h('label', { for: 'new-spec' }, T('specOpt')), spec),
+    h('div', null, h('label', { for: 'new-cat' }, T('catL')), cat),
+    h('div', { class: 'pair' },
+      h('div', null, h('label', { for: 'new-qty' }, T('qtyNow')), qty),
+      h('div', null, h('label', { for: 'new-min' }, T('minL')), min)),
+    h('div', null, h('label', { for: 'new-target' }, T('targetL')(TARGET_PCT)), tgt),
+    h('div', null, h('label', { for: 'new-exp' }, T('expOpt')), exp),
+    h('button', { class: 'cta', type: 'button', disabled: !!sheet.adminBusy, onclick: addNew }, sheet.adminBusy ? T('adding') : T('addItem')),
+    h('p', { class: 'note' }, T('newNote')));
+}
+function adminFail(e) {
+  const m = String((e && e.message) || e || '');
+  if (m.includes('BAD_PIN')) { lockAdmin(); return T('badPin'); }
+  if (m.includes('LOCKED')) { lockAdmin(); return T('lockedPin'); }
+  if (m.includes('NO_PIN')) { lockAdmin(); return T('noPin'); }
+  if (m.includes('BAD_QTY')) return T('wholeNum');
+  if (m.includes('NO_NAME')) return T('enterItem');
+  if (m.includes('BAD_DATE')) return T('badDate');
+  const big = m.match(/BATCH_TOO_BIG:(\d+)/);
+  if (big) return T('batchBig')(fmt(big[1]));
+  return errText(e);
+}
+async function adminDo(fn, args, okMsg, closeAfter, extra) {
+  if (!sheet || sheet.adminBusy) return;
+  if ((fn === 'restock' || fn === 'setBalance' || fn === 'addBatch') && String(args[args.length - 1]).trim() === '') { toast(T('enterNum')); return; }
+  sheet.adminBusy = true; renderSheet();
+  try {
+    const callArgs = [pin, ...args, myName || 'Manager'];
+    if (extra !== undefined) callArgs.push(extra);
+    const r = await run(fn, ...callArgs);
+    toast(okMsg(r));
+    await refresh();
+    if (closeAfter) { closeSheet(); if (ui.tab === 'admin') renderAdmin(); return; }
+    if (sheet) { sheet.confirmRemove = false; sheet.armBatch = null; }
+  } catch (e) { toast(adminFail(e)); }
+  if (sheet) { sheet.adminBusy = false; renderSheet(); }
+}
+async function addNew() {
+  const f = sheet.form;
+  if (!f.name.trim()) { toast(T('enterItem')); return; }
+  sheet.adminBusy = true; renderSheet();
+  try {
+    const r = await run('addItem', pin, { name: f.name, spec: f.spec, cat: f.cat, qty: f.qty || 0, min: f.min || 0, target: f.target || '', expiry: f.expiry || '' }, myName || 'Manager');
+    await refresh();
+    toast(T('addedNo')(r.no));
+    sheet = { id: r.id, n: 1, phase: 'ready', added: true };
+  } catch (e) { toast(adminFail(e)); sheet.adminBusy = false; }
+  renderSheet();
+  if (ui.tab === 'admin') renderAdmin();
+}
+function lockAdmin() {
+  admin = false; pin = ''; sess.set('sr-pin', '');
+  $('#tab-labels').hidden = BOOT.page !== 'labels';
+  if (ui.tab === 'admin') renderAdmin();
+  if (sheet && sheet.phase === 'new') closeSheet();
+  else if (sheet && sheet.id) renderSheet();
+}
+function printOnly(it) {
+  closeSheet();
+  ui.lq = String(it.id);
+  $('#lq').value = '#' + it.no;
+  $('#tab-labels').hidden = false;
+  setTab('labels');
+}
+function renderAdmin() {
+  const v = $('#view-admin'); v.replaceChildren();
+  if (!admin) {
+    const input = h('input', { id: 'pinIn', type: 'password', inputmode: 'numeric', autocomplete: 'off', maxlength: '12', placeholder: '••••' });
+    const btn = h('button', { class: 'cta', type: 'button' }, T('unlock'));
+    const go = async () => {
+      const p = input.value.trim(); if (!p) return;
+      btn.disabled = true; btn.textContent = T('checking');
+      try { await run('checkPin', p); pin = p; admin = true; sess.set('sr-pin', p); $('#tab-labels').hidden = false; toast(T('modeOn')); renderAdmin(); }
+      catch (e) { toast(adminFail(e)); btn.disabled = false; btn.textContent = T('unlock'); input.select(); }
+    };
+    btn.addEventListener('click', go);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    v.append(h('div', { class: 'pin' }, h('b', null, T('pinTitle')), h('span', { class: 'note', style: 'text-align:start' }, T('pinSub')), input, btn));
+    return;
+  }
+  v.append(h('div', { class: 'toolbar' },
+    h('button', { class: 'btn ok', type: 'button', onclick: () => { sheet = { phase: 'new' }; renderSheet(); } }, T('addNew')),
+    h('button', { class: 'btn', type: 'button', onclick: () => { ui.lq = ''; $('#lq').value = ''; setTab('labels'); } }, T('printLabels')),
+    h('button', { class: 'btn', type: 'button', onclick: openUsers }, T('staff')),
+    h('button', { class: 'btn', type: 'button', onclick: () => { lockAdmin(); toast(T('modeOff')); } }, T('lock'))));
+
+  // Order soon
+  const order = sorted().filter(it => status(it) || (it.daysLeft != null && it.daysLeft < SET.coverDays))
+    .sort((a, b) => (a.daysLeft ?? (a.qty <= 0 ? -1 : 1e9)) - (b.daysLeft ?? (b.qty <= 0 ? -1 : 1e9)));
+  const orderSect = h('div', { class: 'sect' }, h('h3', null, T('orderSoon'), h('span', null, T('orderSoonSub')(order.length))));
+  if (!order.length) orderSect.append(h('div', { class: 'empty' }, T('nothingOrder')));
+  else orderSect.append(h('div', { class: 'rows' }, order.slice(0, 25).map(it => {
+    const st = status(it);
+    return h('button', { class: 'row', type: 'button', onclick: () => openItem(it.id) },
+      h('div', { class: 'ico', svg: ICONS[it.cat] || ICONS.other, 'aria-hidden': 'true' }),
+      h('div', { class: 'meta' }, h('b', { dir: 'auto' }, it.name), h('small', null, h('bdi', null, [it.spec, '#' + it.no].filter(Boolean).join(' · ')), ' · ' + T('orderLine')(it.daysLeft == null ? null : fmt(it.daysLeft), it.suggest ? fmt(it.suggest) : 0))),
+      h('span', { class: 'pill num ' + pillClass(st) }, fmt(it.qty)));
+  })));
+  v.append(orderSect);
+
+  // Expiring soon
+  const exp = [];
+  sorted().forEach(it => (it.batches || []).forEach(b => { if (b.qty > 0 && b.exp <= warnEdge()) exp.push({ it, b }); }));
+  exp.sort((a, b) => a.b.exp - b.b.exp);
+  const expSect = h('div', { class: 'sect' }, h('h3', null, T('expSoon'), h('span', null, T('expSoonSub')(SET.expWarnDays))));
+  if (!exp.length) expSect.append(h('div', { class: 'empty' }, T('nothingExp')));
+  else expSect.append(h('div', { class: 'rows' }, exp.slice(0, 30).map(({ it, b }) =>
+    h('button', { class: 'row', type: 'button', onclick: () => openItem(it.id) },
+      h('div', { class: 'ico', svg: I_CAL, 'aria-hidden': 'true' }),
+      h('div', { class: 'meta' }, h('b', { dir: 'auto' }, it.name), h('small', null, h('bdi', null, [it.spec, '#' + it.no].filter(Boolean).join(' · ')), ' · ' + fmt(b.qty) + ' ' + (lang === 'ar' ? 'حبة' : 'units'))),
+      h('span', { class: 'chipx ' + expClass(b.exp) }, fmtDate(b.exp))))));
+  v.append(expSect);
+
+  // Weekly report
+  const sendBtn = h('button', { class: 'btn', type: 'button' }, T('sendNow'));
+  sendBtn.addEventListener('click', async () => {
+    sendBtn.disabled = true; sendBtn.textContent = T('sending');
+    try { const to = await run('emailReportNow', pin); toast(T('sentTo')(to)); }
+    catch (e) { toast(adminFail(e)); }
+    sendBtn.disabled = false; sendBtn.textContent = T('sendNow');
+  });
+  v.append(h('div', { class: 'card' }, h('b', null, T('report')), h('p', null, T('reportSub')), sendBtn));
+
+  // All items
+  v.append(h('p', { class: 'hint', style: 'margin:0' }, T('tapHint')));
+  const search = h('input', { id: 'aq', type: 'search', placeholder: T('findItem'), autocomplete: 'off', value: ui.aq || '' });
+  const list = h('div');
+  const draw = () => {
+    const q = (ui.aq || '').trim().toLowerCase();
+    const arr = sorted().filter(it => !q || q.split(/\s+/).every(w => [it.name, it.spec, String(it.no), it.catName, CAT_AR[it.cat]].join(' ').toLowerCase().includes(w)));
+    list.replaceChildren(arr.length ? h('div', { class: 'rows' }, arr.map(row)) : h('div', { class: 'empty' }, h('b', null, T('noMatch'))));
+  };
+  search.addEventListener('input', () => { ui.aq = search.value; draw(); });
+  v.append(h('div', { class: 'sect' }, h('h3', null, T('allItems'), h('span', null, fmt(items.size))), h('div', { class: 'search' }, search), list));
+  draw();
+}
+
+// ---------- banner picture ----------
+const DEFAULT_BANNER = 'banner.webp';
+function applyBanner() {
+  // Whole-page background photo with a dark shade so text stays readable.
+  $('#bgphoto').style.backgroundImage = 'linear-gradient(180deg, rgba(5,20,42,.50) 0%, rgba(5,20,42,.74) 55%, rgba(5,20,42,.86) 100%), url("' + DEFAULT_BANNER + '")';
+  document.body.classList.add('photo-bg');
+}
+// ---------- refresh (balances change on other phones) ----------
+let refreshing = false;
+async function refresh() {
+  if (refreshing || !SR.signedIn()) return; refreshing = true;
+  try {
+    const list = await run('getItems');
+    SR.cacheItems(list);
+    items = new Map(withPending(list).map(i => [i.id, i]));
+    renderAll();
+    if (ui.tab === 'admin' && admin) renderAdmin();
+    if (sheet && (sheet.phase === 'ready' || sheet.phase === 'cart') && !sheet.adminBusy) renderSheet();
+  } catch (e) {}
+  refreshing = false;
+}
+setInterval(() => { if (document.visibilityState === 'visible' && !(sheet && (sheet.phase === 'busy' || sheet.phase === 'cartBusy'))) refresh(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+
+// ---------- activity ----------
+async function renderLog() {
+  const box = $('#logList');
+  box.replaceChildren(h('div', { class: 'empty' }, h('b', null, T('logLoading'))));
+  try { logs = await run('getLog'); } catch (e) { box.replaceChildren(h('div', { class: 'empty' }, h('b', null, T('logFail')), T('logFailSub'))); return; }
+  if (!logs.length) { box.replaceChildren(h('div', { class: 'empty' }, h('b', null, T('logEmpty')), T('logEmptySub'))); return; }
+  const wrap = h('div', { class: 'log' });
+  for (const l of logs) {
+    const amt = l.type === 'Edited' ? T('detailsChanged') : l.type === 'Expiry' ? T('expiryUpdated') : l.type === 'Count' ? fmt(l.before) + ' → ' + fmt(l.after) : (l.delta > 0 ? '+' : '−') + fmt(Math.abs(l.delta));
+    const cls = { Undo: 'undo', Restock: 'in', Added: 'in', Count: 'edit', Edited: 'edit', Expiry: 'edit', Removed: 'del' }[l.type] || '';
+    wrap.append(h('div', { class: 'entry' },
+      h('span', { class: 'tag ' + cls }, (T('types') || {})[l.type] || l.type),
+      h('div', { class: 'meta' }, h('b', { dir: 'auto' }, [l.name, l.spec].filter(Boolean).join(' ')),
+        h('small', { class: 'num' }, h('bdi', null, l.by || T('unknown')), ' · ' + amt + ' · ' + T('left') + fmt(l.after))),
+      h('time', null, l.ts ? tf.format(new Date(l.ts)) : '')));
+  }
+  box.replaceChildren(wrap, h('p', { class: 'note' }, T('logNote')));
+}
+
+// ---------- labels ----------
+function qrSvg(id) {
+  if (typeof qrcode !== 'function') return '';
+  const q = qrcode(0, 'M'); q.addData(SR.siteUrl() + '?box=' + encodeURIComponent(id)); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+function renderLabels() {
+  const g = $('#labelGrid'); g.replaceChildren();
+  const q = (ui.lq || '').trim().toLowerCase();
+  const pick = sorted().filter(it => !q || it.id.toLowerCase() === q ||
+    q.split(/\s+/).every(w => [it.name, it.spec, '#' + it.no, String(it.no), it.catName, CAT_AR[it.cat]].join(' ').toLowerCase().includes(w)));
+  if (!pick.length) g.append(h('div', { class: 'empty noprint' }, h('b', null, T('noLabels')), T('noLabelsSub')));
+  for (const it of pick) {
+    g.append(h('div', { class: 'label', dir: 'ltr' },
+      h('div', { class: 'q', svg: qrSvg(it.id) }),
+      h('div', { class: 't' },
+        h('span', { class: 'n num' }, '#' + it.no),
+        h('b', null, it.name),
+        it.spec ? h('span', null, it.spec) : null,
+        h('em', null, it.catName),
+        h('small', null, 'Scan → Dispense · امسح ← اصرف'),
+        h('em', { class: 'org' }, 'Tumair General Hospital · In Patient'))));
+  }
+}
+$('#printBtn').addEventListener('click', () => window.print());
+$('#lq').addEventListener('input', e => { ui.lq = e.target.value; renderLabels(); });
+
+// ---------- scan from photo ----------
+function parseCode(text) {
+  const t = String(text || '').trim();
+  const m = t.match(/[?&#]box=([A-Za-z0-9_-]+)/) || t.match(/^([A-Za-z0-9_-]{1,40})$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+async function decodeFile(file) {
+  let src;
+  try { src = await createImageBitmap(file); }
+  catch (e) { src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+  const W = src.width, H = src.height;
+  if ('BarcodeDetector' in window) {
+    try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(src); if (r && r[0]) return r[0].rawValue; } catch (e) {}
+  }
+  if (typeof jsQR !== 'function') return null;
+  for (const max of [1000, 1600, 650]) {
+    const sc = Math.min(1, max / Math.max(W, H));
+    const cw = Math.round(W * sc), ch = Math.round(H * sc);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(src, 0, 0, cw, ch);
+    const r = jsQR(ctx.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: 'attemptBoth' });
+    if (r && r.data) return r.data;
+  }
+  return null;
+}
+async function onScanFile(e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  toast(T('reading'));
+  try {
+    const text = await decodeFile(f);
+    const id = parseCode(text);
+    if (!text) toast(T('readFail'));
+    else if (!id || !items.has(id)) toast(T('notOurs'));
+    else { $('#toast').hidden = true; openItem(id); }
+  } catch (err) { toast(T('photoFail')); }
+}
+$('#scanInput').addEventListener('change', onScanFile);
+
+// ---------- tabs ----------
+function setTab(t) {
+  ui.tab = t;
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
+  $('#view-stock').hidden = t !== 'stock'; $('#view-log').hidden = t !== 'log'; $('#view-labels').hidden = t !== 'labels';
+  $('#view-admin').hidden = t !== 'admin';
+  if (t === 'log') renderLog();
+  if (t === 'labels') renderLabels();
+  if (t === 'admin') renderAdmin();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('#q').addEventListener('input', e => { ui.q = e.target.value; renderList(); });
+$('#st-lowbtn').addEventListener('click', () => { ui.lowOnly = !ui.lowOnly; renderStats(); renderList(); });
+$('#st-belowbtn').addEventListener('click', () => { ui.belowOnly = !ui.belowOnly; renderStats(); renderList(); });
+$('#st-expbtn').addEventListener('click', () => { ui.expOnly = !ui.expOnly; renderStats(); renderList(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (scanStop) scanStop(); else if (sheet) closeSheet(); } });
+
+// ---------- start ----------
+applyBanner();
+applyLang();
+renderMe();
+renderAll();
+if (admin) {
+  $('#tab-labels').hidden = false;
+  run('checkPin', pin).catch(e => toast(adminFail(e)));
+}
+
+// ================= GitHub version =================
+
+// Balances from the server do not include actions still waiting in the outbox: take them off here.
+function withPending(list) {
+  const q = SR.outbox();
+  if (!q.length) return list;
+  const by = new Map(list.map(i => [i.id, Object.assign({}, i)]));
+  const add = (id, d) => { const it = by.get(id); if (it) it.qty = Math.max(0, it.qty + d); };
+  for (const j of q) {
+    if (j.fn === 'dispense') add(j.args[0], -Number(j.args[1]));
+    else if (j.fn === 'undoDispense') add(j.args[0], Number(j.args[1]));
+    else if (j.fn === 'dispenseMany') (j.args[0] || []).forEach(l => add(l.id, -Number(l.n)));
+  }
+  return [...by.values()];
+}
+
+// ---------- outbox banner ----------
+function renderPending() {
+  const n = SR.outbox().length, b = $('#pending');
+  b.hidden = !n;
+  if (n) b.textContent = T('pendingN')(n);
+}
+$('#pending').addEventListener('click', () => SR.flush());
+window.addEventListener('sr-outbox', renderPending);
+let sentT;
+window.addEventListener('sr-sent', () => { clearTimeout(sentT); sentT = setTimeout(refresh, 1500); });
+window.addEventListener('sr-failed', e => { toast(T('sendFail') + errText(e.detail.error)); refresh(); });
+
+// ---------- live camera scanner ----------
+const liveScanOK = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+let scanStop = null;
+async function openScanner() {
+  if (scanStop) return;
+  const video = h('video', { playsinline: true, muted: true, autoplay: true });
+  video.muted = true;
+  const msg = h('p', null, T('pointCam'));
+  const file = h('input', { type: 'file', accept: 'image/*', capture: 'environment', 'aria-label': T('usePhoto') });
+  const close = h('button', { class: 'btn', type: 'button' }, T('close'));
+  const box = h('div', { class: 'scanner', role: 'dialog', 'aria-modal': 'true', 'aria-label': T('scanTitle') },
+    h('div', { class: 'cam' }, video, h('div', { class: 'frame' })), msg,
+    h('div', { class: 'two' }, h('label', { class: 'btn' }, T('usePhoto'), file), close));
+  document.body.append(box);
+  let stream = null, raf = 0, alive = true, det = null, last = 0;
+  const stop = () => {
+    alive = false; scanStop = null; cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    box.remove();
+  };
+  scanStop = stop;
+  close.addEventListener('click', stop);
+  file.addEventListener('change', e => { stop(); onScanFile(e); });
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) { msg.textContent = T('camFail'); return; }
+  if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+  video.srcObject = stream;
+  try { await video.play(); } catch (e) {}
+  if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  const tick = async t => {
+    if (!alive) return;
+    if (t - last > 180 && video.readyState >= 2 && video.videoWidth) {
+      last = t;
+      let text = null;
+      try {
+        if (det) { const r = await det.detect(video); if (r && r[0]) text = r[0].rawValue; }
+        else if (typeof jsQR === 'function') {
+          const W = video.videoWidth, H = video.videoHeight, sc = Math.min(1, 720 / Math.max(W, H));
+          c.width = Math.round(W * sc); c.height = Math.round(H * sc);
+          ctx.drawImage(video, 0, 0, c.width, c.height);
+          const r = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+          if (r) text = r.data;
+        }
+      } catch (e) {}
+      if (!alive) return;
+      if (text) {
+        const id = parseCode(text);
+        if (id && items.has(id)) { if (navigator.vibrate) navigator.vibrate(60); stop(); openItem(id); return; }
+        msg.textContent = T('notOurs');
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+document.querySelector('label.scan').addEventListener('click', e => {
+  if (liveScanOK()) { e.preventDefault(); openScanner(); }
+});
+
+// ---------- NFC inside the app (Android Chrome): touch a box while the app is open ----------
+if ('NDEFReader' in window) {
+  const b = $('#nfcBtn');
+  b.hidden = false;
+  let on = false;
+  b.addEventListener('click', async () => {
+    if (on) return;
+    try {
+      const reader = new NDEFReader();
+      await reader.scan();
+      on = true; b.classList.add('on'); b.dataset.t = 'nfcOn'; b.textContent = T('nfcOn');
+      reader.onreading = ev => {
+        for (const rec of ev.message.records) {
+          if (!rec.data) continue;
+          let text = '';
+          try { text = new TextDecoder(rec.encoding || 'utf-8').decode(rec.data); } catch (e) { continue; }
+          const id = parseCode(text);
+          if (id) { if (navigator.vibrate) navigator.vibrate(60); quickTap(id); return; }
+        }
+        toast(T('notOurs'));
+      };
+      reader.onreadingerror = () => toast(T('nfcReadFail'));
+    } catch (e) { toast(T('nfcFail')); }
+  });
+}
+
+// ---------- install button (Android / desktop Chrome) ----------
+let installEv = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('#installBtn').hidden = false; });
+$('#installBtn').addEventListener('click', async () => {
+  if (!installEv) return;
+  installEv.prompt();
+  try { await installEv.userChoice; } catch (e) {}
+  installEv = null; $('#installBtn').hidden = true;
+});
+
+// ---------- staff accounts (manager) ----------
+function usersErr(e) {
+  const m = String((e && e.message) || e || '');
+  if (m.includes('BAD_USERNAME')) return T('badUser');
+  if (m.includes('SHORT_PASSWORD')) return T('shortPw');
+  if (m.includes('NO_NAME')) return T('needName');
+  return adminFail(e);
+}
+function openUsers() {
+  sheet = { phase: 'users', list: null, pwFor: '', f: { name: '', username: '', password: '' } };
+  renderSheet();
+  if (admin) loadUsers();
+}
+async function loadUsers() {
+  try { const list = await run('listUsers', pin); if (sheet && sheet.phase === 'users') sheet.list = list; }
+  catch (e) { toast(usersErr(e)); if (sheet && sheet.phase === 'users') sheet.list = []; }
+  if (sheet && sheet.phase === 'users') renderSheet();
+}
+async function userDo(fn, args, okMsg) {
+  if (!sheet || sheet.busy) return;
+  sheet.busy = true; renderSheet();
+  let ok = false;
+  try { await run(fn, pin, ...args); ok = true; toast(okMsg); if (sheet) sheet.pwFor = ''; await loadUsers(); }
+  catch (e) { toast(usersErr(e)); }
+  if (sheet) { sheet.busy = false; renderSheet(); }
+  return ok;
+}
+function renderUsers(s) {
+  s.append(bar(T('staff')));
+  if (!admin) {
+    const input = h('input', { class: 'field-in', type: 'password', inputmode: 'numeric', autocomplete: 'off', maxlength: '12', placeholder: '••••', 'aria-label': T('pinTitle') });
+    const btn = h('button', { class: 'cta', type: 'button' }, T('unlock'));
+    const go = async () => {
+      const p = input.value.trim(); if (!p) return;
+      btn.disabled = true; btn.textContent = T('checking');
+      try { await run('checkPin', p); pin = p; admin = true; sess.set('sr-pin', p); $('#tab-labels').hidden = false; renderSheet(); loadUsers(); }
+      catch (e) { toast(adminFail(e)); btn.disabled = false; btn.textContent = T('unlock'); input.select(); }
+    };
+    btn.addEventListener('click', go);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    s.append(h('div', { class: 'pin' }, h('b', null, T('pinTitle')), input, btn));
+    setTimeout(() => input.focus(), 50);
+    return;
+  }
+  const f = sheet.f, busy = !!sheet.busy;
+  const inp = (key, label, attrs) => {
+    const el = h('input', Object.assign({ class: 'field-in', id: 'u-' + key, value: f[key], autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }, attrs || {}));
+    el.addEventListener('input', () => { f[key] = el.value; });
+    return [h('label', { for: 'u-' + key }, label), el];
+  };
+  const add = h('button', { class: 'btn ok', type: 'button', disabled: busy }, T('addStaff'));
+  add.addEventListener('click', () => {
+    if (!f.name.trim()) return toast(T('needName'));
+    if (!/^[a-z0-9._-]{3,30}$/i.test(f.username.trim())) return toast(T('badUser'));
+    if (f.password.length < 6) return toast(T('shortPw'));
+    userDo('saveUser', [{ name: f.name.trim(), username: f.username.trim(), password: f.password }], T('userSaved'))
+      .then(ok => { if (ok && sheet && sheet.phase === 'users' && !sheet.busy) { sheet.f = { name: '', username: '', password: '' }; renderSheet(); } });
+  });
+  s.append(h('div', { class: 'card form' }, h('b', null, T('addStaff')),
+    ...inp('name', T('staffName'), { dir: 'auto' }), ...inp('username', T('staffUser'), { dir: 'ltr' }), ...inp('password', T('staffPass'), { dir: 'ltr' }),
+    h('p', null, T('pwNote')), add));
+
+  if (!sheet.list) { s.append(h('p', { class: 'note' }, T('loading'))); return; }
+  if (!sheet.list.length) { s.append(h('div', { class: 'empty' }, T('noStaff'))); return; }
+  s.append(h('div', { class: 'users' }, sheet.list.map(u => {
+    const meta = [u.username, T('devicesN')(u.devices), u.last ? T('lastLogin')(tf.format(new Date(u.last))) : T('never')].join(' · ');
+    const card = h('div', { class: 'user' },
+      h('div', { class: 'top' }, h('b', { dir: 'auto' }, u.name), u.active ? null : h('span', { class: 'off' }, T('off'))),
+      h('small', { dir: 'auto' }, meta));
+    if (sheet.pwFor === u.username) {
+      const pw = h('input', { class: 'field-in', type: 'text', autocomplete: 'off', dir: 'ltr', 'aria-label': T('newPw'), placeholder: T('newPw') });
+      card.append(pw, h('div', { class: 'acts' },
+        h('button', { class: 'btn ok', type: 'button', disabled: busy, onclick: () => { if (pw.value.length < 6) return toast(T('shortPw')); userDo('saveUser', [{ username: u.username, password: pw.value }], T('userSaved')); } }, T('savePw')),
+        h('button', { class: 'btn', type: 'button', onclick: () => { sheet.pwFor = ''; renderSheet(); } }, T('close'))));
+      setTimeout(() => pw.focus(), 50);
+    } else {
+      card.append(h('div', { class: 'acts' },
+        h('button', { class: 'btn', type: 'button', disabled: busy, onclick: () => { sheet.pwFor = u.username; renderSheet(); } }, T('newPw')),
+        h('button', { class: 'btn' + (u.active ? ' danger' : ''), type: 'button', disabled: busy, onclick: () => userDo('setUserActive', [u.username, !u.active], u.active ? T('userStopped') : T('userStarted')) }, u.active ? T('stop') : T('start')),
+        u.devices ? h('button', { class: 'btn', type: 'button', disabled: busy, onclick: () => userDo('signOutUser', [u.username], T('userSignedOut')) }, T('signOutAll')) : null));
+    }
+    return card;
+  })));
+}
+
+// ---------- sign-in ----------
+function loginErr(e) {
+  const m = String((e && e.message) || e || '');
+  if (m.includes('BAD_LOGIN')) return T('badLogin');
+  if (m.includes('LOGIN_LOCKED')) return T('loginLocked');
+  if (m.includes('ACCOUNT_OFF')) return T('accountOff');
+  if (m.includes('NO_API')) return T('noApi');
+  if (m === 'NET') return T('noNet');
+  if (m.includes('BUSY')) return T('busy');
+  return T('saveErr');
+}
+function showLogin(msg) {
+  $('#login').hidden = false; document.body.classList.add('locked');
+  $('#llang').textContent = lang === 'ar' ? 'EN' : 'ع';
+  $('#lerr').textContent = msg || (SR.configured() ? '' : T('noApi'));
+  setTimeout(() => $('#lu').focus(), 50);
+}
+async function doLogin() {
+  const u = $('#lu').value.trim(), p = $('#lp').value;
+  if (!u || !p) { $('#lerr').textContent = T('loginFill'); return; }
+  const b = $('#lgo'); b.disabled = true; b.textContent = T('signingIn'); $('#lerr').textContent = '';
+  try {
+    const r = await SR.login(u, p);
+    myName = r.name; $('#lp').value = '';
+    $('#login').hidden = true; document.body.classList.remove('locked');
+    renderMe();
+    await bootFromServer();
+  } catch (e) { $('#lerr').textContent = loginErr(e); }
+  b.disabled = false; b.textContent = T('signIn');
+}
+$('#lgo').addEventListener('click', doLogin);
+$('#lp').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('#lu').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lp').focus(); });
+$('#lmgr').addEventListener('click', openUsers);
+$('#llang').addEventListener('click', () => { $('#langBtn').click(); $('#llang').textContent = lang === 'ar' ? 'EN' : 'ع'; });
+window.addEventListener('sr-auth', () => { myName = ''; closeSheet(); showLogin(T('signedOutMsg')); });
+
+// ---------- start ----------
+let booted = false;
+let pendingBox = BOOT.box ? { id: BOOT.box, tap: BOOT.tap === '1' } : null;
+function handleBox() {
+  if (!pendingBox || !SR.signedIn()) return;
+  if (!items.has(pendingBox.id) && !booted) return;
+  const b = pendingBox; pendingBox = null;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (b.tap) quickTap(b.id); else openItem(b.id);
+}
+async function bootFromServer() {
+  try {
+    const r = await run('getBoot');
+    SR.cacheItems(r.items); SR.cacheSettings(r.settings);
+    Object.assign(SET, r.settings || {});
+    items = new Map(withPending(r.items).map(i => [i.id, i]));
+    if (r.me && r.me.name && r.me.name !== myName) { myName = r.me.name; SR.LS.set('sr-me', JSON.stringify(r.me)); renderMe(); }
+    renderAll();
+    if (ui.tab === 'admin' && admin) renderAdmin();
+    if (sheet && (sheet.phase === 'ready' || sheet.phase === 'cart') && !sheet.adminBusy) renderSheet();
+  } catch (e) {
+    if (!SR.isNet(e) && e.message !== 'AUTH') toast(errText(e));
+  }
+  booted = true;
+  handleBox();
+  SR.flush();
+}
+renderPending();
+if (BOOT.page === 'labels') { $('#tab-labels').hidden = false; setTab('labels'); }
+if (!SR.signedIn()) showLogin();
+else { handleBox(); bootFromServer(); }
+
+})();
+</script>
+</body>
+</html>
