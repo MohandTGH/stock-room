@@ -48,7 +48,7 @@ header .wrap{padding-block:14px 0;display:grid;gap:12px}
 .id small{display:block;color:var(--accent);font-weight:600;font-size:.78rem;letter-spacing:.02em;line-height:1.2}
 .brand h1{font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-height:1.2;margin:2px 0 0;letter-spacing:-.01em}
 .brand h1::after{content:"";display:block;width:48px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--sky));margin-top:5px}
-.me{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 12px;font-size:.8rem;color:var(--ink-2);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 12px;font-size:.8rem;color:var(--ink-2);max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me b{color:var(--ink)}
 .tabs{display:flex;gap:4px}
 .tabs button{flex:1;border:0;background:none;padding:10px 6px 12px;font-family:var(--f-display);font-weight:600;font-size:.98rem;color:var(--ink-2);border-bottom:3px solid transparent}
@@ -179,7 +179,7 @@ button.stat[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-so
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;max-width:calc(100% - 32px);box-shadow:var(--shadow);font-weight:500}
 .footer-pill{justify-self:center;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:700;border-radius:999px;padding:8px 22px}
 @media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:420px){.stats{gap:8px}.stat{padding:8px 10px}.stat dd{font-size:1.15rem}.brand h1{font-size:1rem}.id small{font-size:.7rem}.logo{width:38px}.me{max-width:34%;padding:5px 10px}}
+@media (max-width:420px){.stats{gap:8px}.stat{padding:8px 10px}.stat dd{font-size:1.15rem}.brand h1{font-size:1rem}.id small{font-size:.7rem}.logo{width:38px}.me{max-width:8em;padding:5px 10px}}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 
 /* --- v3: language, cart, days left, expiry --- */
@@ -640,7 +640,12 @@ const expiringSoon = it => { const b = nextBatch(it); return !!b && b.exp <= war
 
 function renderMe() {
   const b = $('#meBtn'); b.replaceChildren();
-  if (myName) b.append(T('dispAs'), h('b', null, myName)); else b.append(T('setName'));
+  // Short label: a person icon and the first name. The full name is read out and shown on tap.
+  if (myName) {
+    b.append(h('span', { 'aria-hidden': 'true', svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px;margin-inline-end:5px"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>' }),
+      h('b', { dir: 'auto' }, myName.trim().split(/\s+/)[0]));
+    b.setAttribute('aria-label', T('signedAs') + ' ' + myName);
+  } else { b.append(T('setName')); b.removeAttribute('aria-label'); }
 }
 $('#meBtn').addEventListener('click', () => { sheet = { phase: 'name' }; renderSheet(); });
 $('#langBtn').addEventListener('click', () => {
